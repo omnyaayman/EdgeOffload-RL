@@ -1,27 +1,21 @@
-::: {align="center"}
-`<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&duration=2800&pause=900&color=35C8FF&center=true&vCenter=true&width=900&lines=EDGE+COMPUTING+%7C+REINFORCEMENT+LEARNING;INTELLIGENT+TASK+OFFLOADING;LOCAL+%E2%80%A2+EDGE+%E2%80%A2+CLOUD" alt="Animated project title" />`{=html}
+<div align="center">
 
-`<br/>`{=html}
+![Animated project title](https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&duration=2800&pause=900&color=35C8FF&center=true&vCenter=true&width=900&lines=EDGE+COMPUTING+%7C+REINFORCEMENT+LEARNING;INTELLIGENT+TASK+OFFLOADING;LOCAL+%E2%80%A2+EDGE+%E2%80%A2+CLOUD)
 
-### Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning
+# Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning
 
-```{=html}
-<p>
-```
-`<img src="https://img.shields.io/badge/Project-Academic%20Research-111827?style=for-the-badge&logo=readthedocs&logoColor=35C8FF" alt="Academic project"/>`{=html}
-`<img src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>`{=html}
-`<img src="https://img.shields.io/badge/Reinforcement%20Learning-Q--Learning%20%7C%20DQN-7C3AED?style=for-the-badge" alt="Reinforcement learning"/>`{=html}
-`<img src="https://img.shields.io/badge/Architecture-Multi--Agent-06B6D4?style=for-the-badge" alt="Multi-agent"/>`{=html}
-`<img src="https://img.shields.io/badge/Explainable%20AI-SHAP%20%7C%20LIME-EC4899?style=for-the-badge" alt="Explainable AI"/>`{=html}
-`<img src="https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge" alt="In development"/>`{=html}
-```{=html}
-</p>
-```
-**A simulation-driven framework for intelligent task placement across
-Local, Edge, and Cloud computing resources.**
-:::
+![Academic project](https://img.shields.io/badge/Project-Academic%20Research-111827?style=for-the-badge&logo=readthedocs&logoColor=35C8FF)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Reinforcement learning](https://img.shields.io/badge/Reinforcement%20Learning-Q--Learning%20%7C%20DQN-7C3AED?style=for-the-badge)
+![Multi-agent](https://img.shields.io/badge/Architecture-Multi--Agent-06B6D4?style=for-the-badge)
+![Explainable AI](https://img.shields.io/badge/Explainable%20AI-SHAP%20%7C%20LIME-EC4899?style=for-the-badge)
+![In development](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)
 
-------------------------------------------------------------------------
+**A simulation-driven framework for intelligent task placement across Local, Edge, and Cloud computing resources.**
+
+</div>
+
+---
 
 ## ✨ Project Overview
 
@@ -64,7 +58,7 @@ devices sharing computing resources.
 
 ## 🧠 System Architecture
 
-``` mermaid
+```mermaid
 flowchart LR
     A["Task-Generating Devices"] --> B["Shared Environment"]
     B --> C{"Offloading Decision"}
@@ -143,7 +137,7 @@ reward formula inside individual agents.
 The current environment interaction used by the Person 1 implementation
 is:
 
-``` python
+```python
 observations, info = env.reset(seed=42)
 
 observations, rewards, terminated, truncated, info = env.step(actions)
@@ -236,7 +230,7 @@ The following structure follows the Phase 2 project brief. File names
 can be adjusted by team agreement, but keep responsibilities and import
 paths clear.
 
-``` text
+```text
 Edge-Computing-RL/
 │
 ├── environment/
@@ -281,7 +275,7 @@ Edge-Computing-RL/
 
 ### 1. Clone the repository
 
-``` bash
+```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd Edge-Computing-RL
 ```
@@ -290,21 +284,21 @@ cd Edge-Computing-RL
 
 **Windows PowerShell**
 
-``` powershell
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux**
 
-``` bash
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
 ### 3. Install dependencies
 
-``` bash
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -315,7 +309,7 @@ Use the test command that matches the test framework and package layout
 in the checked-out repository. For a `unittest`-based environment test
 module, the expected command is:
 
-``` bash
+```bash
 python -m unittest environment.environment_tests -v
 ```
 
