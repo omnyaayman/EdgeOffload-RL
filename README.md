@@ -410,6 +410,18 @@ and tested.
     merging.
 -   Review the integrated project regularly rather than waiting until
     the final submission.
+-------------------------------------------------------------------------
+# Team Task Distribution
+
+| No. | Team Member | Assigned Task |
+|:---:|---|---|
+| 1 | Yasmin Ramadan Abdelwahed | Environment & Simulation |
+| 2 | Mohamed Medhat Saer | Multi-Agent System |
+| 3 | Ahmed Essam Rashed Abdel-Aal | Q-Learning & Training |
+| 4 | Omnya Ayman Roshdy Mohamed | DQN & Performance Evaluation |
+| 5 | Mazen Araby Abdullah Fahim | Explainable AI (XAI) |
+
+-------------------------------------------------------------------------
 
 ## 📦 Phase 2 Deliverables
 
