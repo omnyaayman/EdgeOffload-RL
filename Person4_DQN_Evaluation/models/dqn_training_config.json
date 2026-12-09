@@ -1,0 +1,86 @@
+{
+  "training": {
+    "num_episodes": 2500,
+    "seed": 42,
+    "rolling_window": 50,
+    "dqn": {
+      "state_dim": 9,
+      "action_dim": 3,
+      "hidden_dims": [
+        128,
+        128
+      ],
+      "learning_rate": 0.001,
+      "gamma": 0.95,
+      "epsilon_start": 1.0,
+      "epsilon_min": 0.05,
+      "epsilon_decay": 0.998,
+      "buffer_capacity": 10000,
+      "batch_size": 64,
+      "target_update_freq": 100,
+      "train_every_n_steps": 5,
+      "max_grad_norm": 10.0,
+      "loss_type": "smooth_l1",
+      "normalize_inputs": true,
+      "feature_scales": [
+        5.0,
+        2.0,
+        1000.0,
+        1.0,
+        4.0,
+        1.0,
+        50.0,
+        50.0,
+        100.0
+      ],
+      "device": "auto"
+    }
+  },
+  "simulation": {
+    "num_devices": 5,
+    "max_steps_per_episode": 100,
+    "random_seed": 42,
+    "device": {
+      "local_cpu_ghz": 2.0,
+      "local_power_w": 3.0,
+      "battery_capacity_j": 15000.0,
+      "initial_battery_fraction": 1.0,
+      "uplink_bandwidth_mbps": 20.0,
+      "radio_power_w": 1.5,
+      "edge_network_latency_ms": 10.0
+    },
+    "edge": {
+      "cpu_capacity_gcycles_per_s": 40.0,
+      "initial_load_fraction": 0.2,
+      "measurement_window_s": 1.0,
+      "max_load_fraction": 1.0
+    },
+    "cloud": {
+      "cpu_capacity_gcycles_per_s": 100.0,
+      "cloud_extra_latency_ms": 40.0
+    },
+    "task": {
+      "min_size_mb": 0.5,
+      "max_size_mb": 5.0,
+      "min_cpu_cycles_giga": 0.2,
+      "max_cpu_cycles_giga": 2.0,
+      "min_deadline_ms": 100.0,
+      "max_deadline_ms": 1000.0,
+      "energy_budget_j": 500.0
+    },
+    "reward": {
+      "latency": 0.4,
+      "energy": 0.2,
+      "deadline_violation": 1.0,
+      "edge_load": 0.1
+    }
+  },
+  "final_epsilon": 0.05,
+  "total_training_steps": {
+    "0": 49988,
+    "1": 49988,
+    "2": 49988,
+    "3": 49988,
+    "4": 49988
+  }
+}
