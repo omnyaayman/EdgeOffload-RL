@@ -132,13 +132,9 @@ Both trained models (`Q_learning/models/q_tables.pkl` and `models/dqn_agents.pt`
 
 ### Performance Visualizations
 
-<p align="center">
-  <img src="performance_comparison.png" alt="Q-Learning vs. DQN Performance Comparison" width="92%" />
-</p>
+![Q-Learning vs. DQN Performance Comparison](Person4_DQN_Evaluation/performance_comparison.png)
 
-<p align="center">
-  <img src="results/dqn_learning_curve.png" alt="Multi-Agent DQN Training Progression" width="92%" />
-</p>
+![Multi-Agent DQN Training Progression](Person4_DQN_Evaluation/results/dqn_learning_curve.png)
 
 ### Objective Findings
 - Both algorithms vastly outperform random offloading and achieve nearly identical energy (`1.3920 J` vs. `1.3928 J`) and deadline violation rates (`45.91%` vs. `45.95%`).
