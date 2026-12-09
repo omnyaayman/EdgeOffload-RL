@@ -16,16 +16,6 @@
 [![Machine Learning](https://img.shields.io/badge/MARL-5%20Independent%20Agents-7C3AED?style=for-the-badge)](https://github.com/omnyaayman/EdgeOffload-RL)
 [![GitHub](https://img.shields.io/badge/GitHub-EdgeOffload--RL-06B6D4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/omnyaayman/EdgeOffload-RL)
 
-<p>
-  <a href="#project-overview">Overview</a> •
-  <a href="#problem--objectives">Objectives</a> •
-  <a href="#system-architecture">Architecture</a> •
-  <a href="#algorithms">Algorithms</a> •
-  <a href="#evaluation-results">Results</a> •
-  <a href="#project-structure">Structure</a> •
-  <a href="#installation--usage">Usage</a> •
-  <a href="#team-members--responsibilities">Team</a>
-</p>
 
 </div>
 
