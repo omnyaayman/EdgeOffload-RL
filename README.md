@@ -1,470 +1,238 @@
 <div align="center">
 
-![Animated project title](https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&duration=2800&pause=900&color=35C8FF&center=true&vCenter=true&width=900&lines=EDGE+COMPUTING+%7C+REINFORCEMENT+LEARNING;INTELLIGENT+TASK+OFFLOADING;LOCAL+%E2%80%A2+EDGE+%E2%80%A2+CLOUD)
+<img src="assets/header.svg" alt="EdgeOffload-RL — Animated Multi-Agent Task Offloading Header" width="100%" />
 
-# Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning
+<br />
 
-![Academic project](https://img.shields.io/badge/Project-Academic%20Research-111827?style=for-the-badge&logo=readthedocs&logoColor=35C8FF)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Reinforcement learning](https://img.shields.io/badge/Reinforcement%20Learning-Q--Learning%20%7C%20DQN-7C3AED?style=for-the-badge)
-![Multi-agent](https://img.shields.io/badge/Architecture-Multi--Agent-06B6D4?style=for-the-badge)
-![Explainable AI](https://img.shields.io/badge/Explainable%20AI-SHAP%20%7C%20LIME-EC4899?style=for-the-badge)
-![In development](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&duration=2600&pause=900&color=22D3EE&center=true&vCenter=true&width=820&lines=Intelligent+Task+Offloading;Multi-Agent+Reinforcement+Learning;Deep+Q-Network+(DQN)+vs.+Tabular+Q-Learning;Edge+Computing+Optimization" alt="Animated Typing Subtitle" />
 
-**A simulation-driven framework for intelligent task placement across Local, Edge, and Cloud computing resources.**
+<h3>Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning</h3>
+<p><em>A Multi-Agent Reinforcement Learning Approach for Intelligent Edge Computing</em></p>
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-0F172A?style=for-the-badge&logo=python&logoColor=38BDF8)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-1E293B?style=for-the-badge&logo=pytorch&logoColor=A855F7)](https://pytorch.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-1.24%2B-0F172A?style=for-the-badge&logo=numpy&logoColor=22D3EE)](https://numpy.org/)
+[![Reinforcement Learning](https://img.shields.io/badge/RL-Q--Learning%20%7C%20DQN-2563EB?style=for-the-badge)](https://github.com/omnyaayman/EdgeOffload-RL)
+[![Machine Learning](https://img.shields.io/badge/MARL-5%20Independent%20Agents-7C3AED?style=for-the-badge)](https://github.com/omnyaayman/EdgeOffload-RL)
+[![GitHub](https://img.shields.io/badge/GitHub-EdgeOffload--RL-06B6D4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/omnyaayman/EdgeOffload-RL)
+
+<p>
+  <a href="#project-overview">Overview</a> •
+  <a href="#problem--objectives">Objectives</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#algorithms">Algorithms</a> •
+  <a href="#evaluation-results">Results</a> •
+  <a href="#project-structure">Structure</a> •
+  <a href="#installation--usage">Usage</a> •
+  <a href="#team-members--responsibilities">Team</a>
+</p>
 
 </div>
 
 ---
 
-## ✨ Project Overview
+## Project Overview
 
-Edge devices often operate with limited processing power, battery
-capacity, and network resources. Sending every task to the Cloud can
-increase communication delay, while executing every task locally may
-overload the device and consume its battery.
+**EdgeOffload-RL** simulates a multi-device Edge Computing ecosystem where **five task-generating IoT/mobile devices** independently decide where to execute each incoming computational task:
 
-This project investigates an intelligent **task-offloading system** in
-which task-generating devices choose where each task should execute:
+| Action ID | Target | Execution Path | Trade-Off |
+|:---:|---|---|---|
+| `0` | **Local Device** | On-device CPU | Zero transmission delay, drains device battery, limited CPU |
+| `1` | **Edge Server** | Shared nearby Edge node | Fast CPU & low WAN latency, subject to multi-device contention |
+| `2` | **Cloud Server** | Remote Cloud data center | High compute capacity, incurs uplink + extra Cloud WAN latency |
 
--   **Local Device** --- execute on the originating device.
--   **Edge Server** --- offload to a nearby shared Edge resource.
--   **Cloud Server** --- offload to remote Cloud infrastructure.
+Each decision is driven by a **9-dimensional continuous observation** (task size, CPU cycles, deadline, battery level, local CPU frequency, Edge server load, Edge network latency, uplink bandwidth, and Cloud extra latency). The project implements a **Multi-Agent Reinforcement Learning (MARL)** architecture—one independent agent per device sharing one environment—and systematically compares **Tabular Q-Learning** with **Deep Q-Network (DQN)**.
 
-The decision process considers task requirements and the current system
-conditions. Reinforcement Learning methods are used to learn offloading
-policies, while a Multi-Agent design models decisions made by multiple
-devices sharing computing resources.
+---
 
-> **Project scope:** Phase 2 practical implementation of the approved
-> Edge Computing Reinforcement Learning project. The integrated
-> prototype is expected to connect simulation, agents, learning
-> algorithms, evaluation, and explainability.
+## Problem & Objectives
 
-## 🎯 Project Objectives
+### Problem Statement
+Edge devices operate under tight energy budgets, limited local processing speeds, and strict task deadlines. Executing every task locally risks deadline violations and battery depletion, while uncoordinated offloading to a shared Edge server causes CPU contention and latency spikes.
 
--   Build a Python simulation of Local, Edge, and Cloud execution.
--   Model task size, CPU demand, battery level, Edge load, network
-    latency, and deadlines.
--   Implement multiple agents that make offloading decisions.
--   Develop and train Q-Learning and Deep Q-Network (DQN) approaches.
--   Compare both approaches under comparable scenarios.
--   Evaluate reward, latency, energy consumption, deadline violations,
-    and Edge resource utilization.
--   Use SHAP and LIME, where appropriate, to explain actual model
-    decisions.
--   Demonstrate the complete workflow with reproducible examples and
-    evidence.
+### Why Intelligent Task Offloading Matters
+Fixed heuristics cannot adapt simultaneously to varying task sizes, deadlines, and shared Edge congestion. Reinforcement Learning enables devices to learn latency-, energy-, and deadline-aware offloading policies directly from environmental feedback.
 
-## 🧠 System Architecture
+### Role of Multi-Agent Reinforcement Learning
+Each device is modeled as an independent `Agent` paired with a `Policy` inside `MultiAgentSystem`. Agents observe only their local state and act decentralized, while `EdgeComputingEnvironment` models shared Edge CPU contention and computes per-device rewards.
+
+### Core Objectives
+- Build a reproducible 5-device Edge/Cloud simulation (`environment/`).
+- Coordinate independent agents around a shared environment (`agents/`).
+- Implement and train a discretized Tabular Q-Learning baseline (`Q_learning/`).
+- Implement, train, and test a PyTorch DQN operating on continuous 9D states (`dqn.py`, `dqn_training.py`, `dqn_tests.py`).
+- Benchmark Q-Learning and DQN under identical greedy evaluation episodes (`evaluation.py`).
+- Provide a clean model interface for Explainable AI (SHAP & LIME).
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    A["Task-Generating Devices"] --> B["Shared Environment"]
-    B --> C{"Offloading Decision"}
-    C -->|0 · LOCAL| D["Local Device"]
-    C -->|1 · EDGE| E["Shared Edge Server"]
-    C -->|2 · CLOUD| F["Cloud Server"]
-    D --> G["Execution Feedback"]
-    E --> G
-    F --> G
-    G --> H["State / Reward / Metrics"]
-    H --> I["Q-Learning"]
-    H --> J["DQN"]
-    I --> K["Policy Evaluation"]
-    J --> K
-    K --> L["SHAP / LIME Explanations"]
-    L --> M["Results & Demonstration"]
+    D["5 Devices (9D Continuous State)"] --> MAS["MultiAgentSystem"]
+    MAS --> QL["Q-Learning Policies (Tabular)"]
+    MAS --> DQN["DQN Policies (PyTorch MLP)"]
+    QL --> ENV["EdgeComputingEnvironment"]
+    DQN --> ENV
+    ENV -->|"Action 0"| L["Local CPU"]
+    ENV -->|"Action 1"| E["Shared Edge Server"]
+    ENV -->|"Action 2"| C["Cloud Server"]
+    L --> FB["Rewards, Latency, Energy, Deadlines, Edge Load"]
+    E --> FB
+    C --> FB
+    FB --> EVAL["Common Evaluation (evaluation.py)"]
 ```
 
-### End-to-End Workflow
+<details>
+<summary><strong>Click to view the Shared 9D Observation Features & Reward Contract</strong></summary>
 
-1.  Devices generate tasks with different computational and deadline
-    requirements.
-2.  The environment provides observations describing task and system
-    conditions.
-3.  Agents select Local, Edge, or Cloud execution.
-4.  The environment simulates execution and shared-resource effects.
-5.  Rewards and performance metrics are calculated.
-6.  Q-Learning and DQN are trained and evaluated using agreed scenarios.
-7.  XAI methods explain selected decisions using actual model inputs and
-    predictions.
+1. `task_size_mb` — Task input data size (MB)
+2. `cpu_cycles_giga` — Required CPU workload (Giga-cycles)
+3. `deadline_ms` — Maximum tolerable completion latency (ms)
+4. `battery_fraction` — Remaining battery fraction `[0, 1]`
+5. `local_cpu_ghz` — Local device CPU frequency (GHz)
+6. `edge_load_fraction` — Current shared Edge server utilization `[0, 1]`
+7. `edge_network_latency_ms` — Network latency to Edge server (ms)
+8. `uplink_bandwidth_mbps` — Wireless uplink bandwidth (Mbps)
+9. `cloud_extra_latency_ms` — Additional WAN latency to Cloud server (ms)
 
-## 🔗 Shared Environment Contract
+- **Episode Length:** `100` steps per episode across `5` devices.
+- **Reward:** Weighted penalty over normalized latency (`0.40`), normalized energy (`0.20`), deadline violation (`1.00`), and Edge load (`0.10`), computed exclusively by `EdgeComputingEnvironment`.
 
-All team components must use one consistent definition of observations,
-actions, rewards, and environment interaction. The shared contract is
-maintained with the Person 1 environment/configuration files and the
-team's integration guidelines.
+</details>
 
-### Observation Features
+---
 
-The current shared implementation contract defines the following feature
-names and order:
+## Algorithms
 
-    \# Feature                     Meaning
-  ---- --------------------------- ------------------------------------
-     1 `task_size_mb`              Task input size in MB
-     2 `cpu_cycles_giga`           Required CPU cycles in giga-cycles
-     3 `deadline_ms`               Task deadline in milliseconds
-     4 `battery_fraction`          Remaining battery fraction
-     5 `local_cpu_ghz`             Local device CPU frequency
-     6 `edge_load_fraction`        Current Edge load fraction
-     7 `edge_network_latency_ms`   Network latency to the Edge
-     8 `uplink_bandwidth_mbps`     Uplink bandwidth in Mbps
-     9 `cloud_extra_latency_ms`    Additional Cloud latency
+| Aspect | Tabular Q-Learning | Deep Q-Network (DQN) |
+|---|---|---|
+| **State Handling** | Domain-informed `StateDiscretizer` (`300` reachable states under `DEFAULT_CONFIG`) | Direct continuous 9D input with `feature_scales` normalization |
+| **Value Estimator** | Sparse `dict[DiscreteState, np.ndarray]` | PyTorch MLP: `9 -> 128 (ReLU) -> 128 (ReLU) -> 3` |
+| **Update Mechanism** | Per-step tabular Bellman update (`250,000` updates/agent) | `ReplayBuffer` (`10,000`), `batch_size=64`, Target Network (`sync=100`), Smooth L1 (`49,988` updates/agent) |
+| **Exploration** | $\varepsilon$-greedy (`1.0 -> 0.05`, decay `0.998`) | $\varepsilon$-greedy (`1.0 -> 0.05`, decay `0.998`) |
+| **Multi-Agent Design** | 5 independent `QLearningAgent` instances | 5 independent `DQNPolicy` instances via `Agent` & `MultiAgentSystem` |
 
-**Important:** Keep the feature names and order synchronized with
-`environment/config.py`. If the implementation changes, update this
-table and notify every team member before merging.
+### Q-Learning
+Implemented in `Q_learning/algorithms/q_learning.py`, Tabular Q-Learning maps continuous observations into discrete bin tuples. Under `DEFAULT_CONFIG`, five static or single-bin features collapse cleanly, reducing `109,350` theoretical states to `300` reachable states visited across `2,500` episodes (`lr=0.05`, `gamma=0.95`).
 
-### Action Encoding
+### Deep Q-Network (DQN)
+Implemented in `dqn.py` and trained via `dqn_training.py`:
+- **Neural Network (`DQNNetwork`):** Scales 9D features element-wise inside `forward()`, passes through two `128`-unit `ReLU` hidden layers (Kaiming initialization), and outputs `[Q(Local), Q(Edge), Q(Cloud)]` (Xavier initialization).
+- **Experience Replay (`ReplayBuffer`):** Ring-buffer storage of `(state, action, reward, next_state, done)` transitions for decorrelated mini-batch sampling.
+- **Target Network:** Separate target network updated every `100` training steps; terminal transitions (`done=True`) use `Target = Reward` without bootstrapping.
+- **Optimization:** Adam (`lr=0.001`), Smooth L1 loss, gradient clipping (`max_norm=10.0`), `gamma=0.95`, `train_every_n_steps=5`.
 
-    Action ID Execution destination
-  ----------- -----------------------
-          `0` `LOCAL`
-          `1` `EDGE`
-          `2` `CLOUD`
+---
 
-Do not change these IDs independently in an agent or algorithm.
+## Evaluation Results
 
-### Reward and Environment API
+Both trained models (`Q_learning/models/q_tables.pkl` and `models/dqn_agents.pt`) were evaluated using `evaluation.py` over **100 identical greedy episodes** (`explore=False`, seeds `10000`–`10099`) under `DEFAULT_CONFIG`:
 
-The reward definition and its parameters must be read from the shared
-configuration and environment implementation. Do not create a separate
-reward formula inside individual agents.
+| Metric | Q-Learning | DQN |
+|---|---:|---:|
+| **Average Reward (5 devices)** | `47.3581` | `43.9716` |
+| **Average Latency** | `559.95 ms` | `620.42 ms` |
+| **Average Energy** | `1.3920 J` | `1.3928 J` |
+| **Deadline Violation Rate** | `45.91%` | `45.95%` |
+| **Edge Utilization** | `21.44%` | `24.41%` |
 
-The current environment interaction used by the Person 1 implementation
-is:
+*Baseline reference (`Q_learning/results/evaluation_summary.json`, same 100 seeds): Uniform Random policy achieved `-169.47` reward, `969.79 ms` latency, and `72.74%` deadline violation rate.*
 
-```python
-observations, info = env.reset(seed=42)
+### Performance Visualizations
 
-observations, rewards, terminated, truncated, info = env.step(actions)
-```
+<p align="center">
+  <img src="performance_comparison.png" alt="Q-Learning vs. DQN Performance Comparison" width="92%" />
+</p>
 
-The `actions` object must follow the device/action format implemented by
-the shared environment. Check the actual method signatures in
-`environment/environment.py` before integrating a new component.
+<p align="center">
+  <img src="results/dqn_learning_curve.png" alt="Multi-Agent DQN Training Progression" width="92%" />
+</p>
 
-## 📊 Evaluation Metrics
+### Objective Findings
+- Both algorithms vastly outperform random offloading and achieve nearly identical energy (`1.3920 J` vs. `1.3928 J`) and deadline violation rates (`45.91%` vs. `45.95%`).
+- Under `DEFAULT_CONFIG`, **Q-Learning achieved higher reward (`47.3581` vs. `43.9716`) and lower latency (`559.95 ms` vs. `620.42 ms`)**, aided by its compact 300-state discretization and `250,000` direct tabular updates per agent (vs. `49,988` mini-batch updates per DQN agent).
+- **DQN achieved higher Edge utilization (`24.41%` vs. `21.44%`)**, offloading `25.16%` of tasks to the Edge server (vs. `8.47%` for Q-Learning) while operating directly on continuous 9D states.
 
-The team evaluation uses common test scenarios and reports:
+---
 
-  -----------------------------------------------------------------------
-  Metric                              What it measures
-  ----------------------------------- -----------------------------------
-  Average Cumulative Reward           Overall quality of the learned
-                                      decisions
-
-  Average Latency (ms)                Time required to complete tasks
-
-  Energy Consumption (J)              Device-side energy consumed under
-                                      the environment model
-
-  Deadline Violation Rate             Fraction of tasks that miss their
-                                      deadlines
-
-  Edge Resource Utilization           Estimated use of shared Edge
-                                      computing capacity
-  -----------------------------------------------------------------------
-
-Comparisons between Q-Learning and DQN should use comparable scenarios,
-test conditions, and recorded random seeds wherever possible. Results
-and plots must come from actual experiment runs; do not manually
-fabricate values.
-
-## 🧩 Project Modules & Responsibilities
-
-  --------------------------------------------------------------------------
-  Member                  Responsibility          Main deliverables
-  ----------------------- ----------------------- --------------------------
-  **Person 1 --- Mazen    Environment &           `environment.py`,
-  Araby Abdullah Fahim**  Simulation              `config.py`, tests, sample
-                                                  results, environment
-                                                  documentation
-
-  **Person 2 --- Mohamed  Multi-Agent System      `agent.py`,
-  Medhat Saer**                                   `multi_agent_system.py`,
-                                                  tests, interaction results
-                                                  and documentation
-
-  **Person 3 --- Ahmed    Q-Learning & Training   Q-Learning implementation,
-  Essam Rashed                                    training loop, tests, CSV
-  Abdel-Aal**                                     results, learning curve
-                                                  and documentation
-
-  **Person 4 --- Omnya    DQN & Performance       DQN model/training, tests,
-  Ayman Roshdy Mohamed**  Evaluation              common evaluation,
-                                                  comparison CSV/plots and
-                                                  report
-
-  **Person 5 --- Yasmin   Explainable AI (XAI)    SHAP/LIME modules,
-  Ramadan Abdelwahed**                            reproducible examples,
-                                                  explanation visuals,
-                                                  results and documentation
-  --------------------------------------------------------------------------
-
-Each member owns their component, but a component is considered
-integrated only after it works with the shared environment and the other
-project modules.
-
-## 🛠️ Technology Stack
-
--   **Python** --- implementation language.
--   **NumPy** --- numerical operations and simulation support.
--   **Pandas** --- experiment results and tabular analysis.
--   **Matplotlib** --- result visualization and learning curves.
--   **Pytest / unittest** --- testing.
--   **Q-Learning** --- tabular reinforcement-learning baseline/approach.
--   **DQN** --- neural-network-based reinforcement learning.
--   **SHAP & LIME** --- explainability methods for supported model
-    interfaces.
-
-The exact installed versions should be recorded in the repository's
-dependency file so that all team members can reproduce the environment.
-
-## 📁 Suggested Repository Structure
-
-The following structure follows the Phase 2 project brief. File names
-can be adjusted by team agreement, but keep responsibilities and import
-paths clear.
+## Project Structure
 
 ```text
-Edge-Computing-RL/
-│
-├── environment/
-│   ├── config.py
-│   ├── environment.py
-│   └── environment_tests.py
-│
-├── agents/
-│   ├── agent.py
-│   └── multi_agent_system.py
-│
-├── algorithms/
-│   ├── q_learning.py
-│   └── dqn.py
-│
-├── training/
-│   ├── q_learning_training.py
-│   └── dqn_training.py
-│
-├── evaluation/
-│   ├── evaluation.py
-│   └── comparison_results.csv
-│
-├── explainability/
-│   ├── xai_shap.py
-│   ├── xai_lime.py
-│   └── xai_examples.py
-│
-├── tests/
-├── results/
-│   ├── graphs/
-│   ├── logs/
-│   └── tables/
-│
-├── documentation/
-├── demo/
-├── requirements.txt
-└── README.md
+EdgeOffload-RL/
+├── assets/                       # Custom animated SVG header for repository documentation
+├── environment/                  # Shared Edge Computing simulator, config, and unit tests
+├── agents/                       # Policy, Agent, Transition, and MultiAgentSystem
+├── Q_learning/                   # Tabular Q-Learning implementation, training, tests, and results
+├── models/                       # Trained DQN checkpoint (dqn_agents.pt) & training config
+├── results/                      # DQN training CSV, learning curve, and comparison summary JSON
+├── documentation/                # Technical documentation for environment, agents, and DQN
+├── Person4_DQN_Evaluation/       # Organized Person 4 deliverables, artifacts, and Person 5 guide
+├── dqn.py                        # DQN architecture, ReplayBuffer, DQNPolicy, checkpoint I/O
+├── dqn_training.py               # Reproducible 5-agent DQN training pipeline
+├── dqn_tests.py                  # 11 unit and integration tests for DQN
+├── evaluation.py                 # Common greedy evaluation (Q-Learning vs. DQN)
+├── comparison_results.csv        # Episode-level comparison metrics (100 episodes x 2 algorithms)
+├── performance_comparison.png    # Side-by-side Q-Learning vs. DQN bar charts
+├── evaluation_report.md          # Detailed academic evaluation report
+├── requirements.txt              # Python dependencies
+└── README.md                     # Project overview and documentation
 ```
 
-## 🚀 Getting Started
+---
 
-### 1. Clone the repository
+## Installation & Usage
 
+### 1. Clone & Install
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd Edge-Computing-RL
-```
-
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell**
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+git clone https://github.com/omnyaayman/EdgeOffload-RL.git
+cd EdgeOffload-RL
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Run the environment tests
-
-Use the test command that matches the test framework and package layout
-in the checked-out repository. For a `unittest`-based environment test
-module, the expected command is:
-
+### 2. Run Tests
 ```bash
-python -m unittest environment.environment_tests -v
+# Environment, Multi-Agent, and DQN tests (51 tests)
+python -m unittest dqn_tests environment/environment_tests.py agents/agent_tests.py -v
 ```
 
-### 5. Run experiments
+```powershell
+# Q-Learning tests (13 tests - Windows PowerShell)
+$env:PYTHONPATH=".;Q_learning"; python Q_learning/tests/q_learning_tests.py
+```
+*(Linux/macOS: `PYTHONPATH=.:Q_learning python Q_learning/tests/q_learning_tests.py`)*
 
-Training and demo entry-point commands should be added here once the
-team finalizes the actual script names and command-line arguments. Each
-experiment should record its configuration, random seed, scenario, and
-output location.
+### 3. Train & Evaluate
+```powershell
+# Train Q-Learning (Windows PowerShell)
+$env:PYTHONPATH=".;Q_learning"; python Q_learning/training/q_learning_training.py
+```
+```bash
+# Train DQN (2,500 episodes)
+python -u dqn_training.py --episodes 2500 --log-interval 250
 
-## 🧪 Testing & Reproducibility
+# Evaluate Q-Learning vs. DQN (100 greedy episodes)
+python evaluation.py
+```
 
-Before merging a contribution, each member should verify:
+---
 
--   The module imports and runs in the shared virtual environment.
--   Tests cover the component's expected behavior.
--   State features, action IDs, reward definitions, and units match the
-    shared contract.
--   Random seeds and experiment settings are recorded.
--   Generated CSV files, logs, and plots correspond to real runs.
--   The component works with the shared environment API.
+## Team Members & Responsibilities
 
-## 📈 Results & Evidence
+| # | Team Member | Responsibility |
+|---:|---|---|
+| 1 | **Mazen Araby Abdullah Fahim** | Environment & Simulation |
+| 2 | **Mohamed Medhat Saer** | Multi-Agent System |
+| 3 | **Ahmed Essam Rashed Abdel-Aal** | Q-Learning & Training |
+| 4 | **Omnya Ayman Roshdy Mohamed** | DQN & Performance Evaluation |
+| 5 | **Yasmin Ramadan Abdelwahed** | Explainable AI (XAI) — SHAP & LIME |
 
-This section is intended for outputs generated by the integrated
-implementation.
+---
 
-  -----------------------------------------------------------------------
-  Evidence                            Expected artifact
-  ----------------------------------- -----------------------------------
-  Environment behavior                Test output and sample simulation
-                                      logs
+## Final Notes
 
-  Multi-Agent interaction             Agent interaction logs/scenarios
-
-  Q-Learning training                 `q_learning_results.csv`,
-                                      `q_learning_curve.png`
-
-  DQN training                        DQN checkpoints and training
-                                      results
-
-  Algorithm comparison                `comparison_results.csv`,
-                                      `performance_comparison.png`
-
-  Explainability                      `shap_explanation.png`,
-                                      `lime_explanation.png`, example
-                                      decisions
-
-  Integrated demonstration            Screenshots or recording of the
-                                      end-to-end workflow
-  -----------------------------------------------------------------------
-
-> Do not add placeholder numbers as if they were experimental findings.
-> Replace this section with measured results when the corresponding runs
-> are complete.
-
-## 🗺️ Development Status
-
-  -----------------------------------------------------------------------
-  Workstream              Phase 2 target          Status
-  ----------------------- ----------------------- -----------------------
-  Environment &           Shared Local/Edge/Cloud Person 1 implementation
-  Simulation              simulator, metrics,     prepared; team
-                          tests and documentation integration pending
-
-  Multi-Agent System      At least two agents and Pending team
-                          shared Edge-resource    deliverable
-                          interaction             
-
-  Q-Learning              Training, tests,        Pending team
-                          results and learning    deliverable
-                          curve                   
-
-  DQN & Evaluation        DQN training and fair   Pending team
-                          comparison with         deliverable
-                          Q-Learning              
-
-  Explainable AI          SHAP/LIME explanations  Pending team
-                          for actual decisions    deliverable
-
-  End-to-End Demo         Task generation through Pending integration
-                          offloading, metrics and 
-                          at least one            
-                          explanation             
-  -----------------------------------------------------------------------
-
-Update this table only when the corresponding code has been committed
-and tested.
-
-## 🤝 Team Collaboration
-
--   Use one shared GitHub repository.
--   Work on separate branches or clearly separated member folders.
--   Keep commits focused and descriptive.
--   Open Pull Requests for shared or cross-member changes.
--   Do not overwrite another member's work.
--   Coordinate any change to the shared environment contract before
-    merging.
--   Review the integrated project regularly rather than waiting until
-    the final submission.
--------------------------------------------------------------------------
-# Team Task Distribution
-
-| No. | Team Member | Assigned Task |
-|:---:|---|---|
-| 1 | Yasmin Ramadan Abdelwahed | Environment & Simulation |
-| 2 | Mohamed Medhat Saer | Multi-Agent System |
-| 3 | Ahmed Essam Rashed Abdel-Aal | Q-Learning & Training |
-| 4 | Omnya Ayman Roshdy Mohamed | DQN & Performance Evaluation |
-| 5 | Mazen Araby Abdullah Fahim | Explainable AI (XAI) |
-
--------------------------------------------------------------------------
-
-## 📦 Phase 2 Deliverables
-
-The integrated team submission should contain:
-
-1.  **Source Code** --- environment, agents, algorithms, training,
-    evaluation and XAI.
-2.  **Implementation Report** --- architecture, design decisions,
-    state/action/reward definitions and implementation details.
-3.  **Experimental Results** --- genuine CSV results, comparison tables,
-    plots, learning curves and XAI visualizations.
-4.  **Testing Evidence** --- test results, logs, reproducible
-    configurations and screenshots where useful.
-5.  **Demonstration** --- a working end-to-end prototype showing task
-    generation, agent decisions, Local/Edge/Cloud offloading, metrics
-    and at least one XAI explanation.
-
-## ⚠️ Current Scope & Limitations
-
--   This repository describes a simulation-based academic prototype; it
-    should not be presented as a deployment on physical Edge or Cloud
-    infrastructure unless such deployment is actually completed.
--   Energy, latency, and utilization values depend on the assumptions
-    and formulas implemented in the environment.
--   SHAP and LIME explanations must be connected to actual model inputs
-    and predictions, and method-specific limitations must be documented.
--   The final project status depends on successful integration and
-    testing of all member components.
-
-## 📚 Project Reference
-
-The project scope and individual deliverables are based on the team's
-**Reinforcement Learning Project --- Phase 2: Detailed Team Tasks &
-Deliverables** document.
-
-------------------------------------------------------------------------
-
-::: {align="center"}
-### Built collaboratively by the Edge Computing RL Team
-
-**From task generation to explainable intelligent offloading.**
-
-`<img src="https://img.shields.io/badge/Think-Optimize-22D3EE?style=for-the-badge" alt="Think and optimize"/>`{=html}
-`<img src="https://img.shields.io/badge/Learn-Adapt-8B5CF6?style=for-the-badge" alt="Learn and adapt"/>`{=html}
-`<img src="https://img.shields.io/badge/Explain-Trust-EC4899?style=for-the-badge" alt="Explain and trust"/>`{=html}
-:::
+- **Project Scope:** Academic simulation-based Multi-Agent Reinforcement Learning framework for intelligent task offloading across Local, Edge, and Cloud resources.
+- **Technologies Used:** Python, PyTorch, NumPy, Pandas, Matplotlib, and `unittest`.
+- **Acknowledgments:** Thank you to every member of the **EdgeOffload-RL** team for their collaborative contributions across simulation, multi-agent coordination, tabular Q-Learning, deep reinforcement learning, and explainable AI.
