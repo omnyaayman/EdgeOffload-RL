@@ -223,11 +223,11 @@ python evaluation.py
 
 | # | Team Member | Responsibility |
 |---:|---|---|
-| 1 | **Mazen Araby Abdullah Fahim** | Environment & Simulation |
+| 1 | **Yasmin Ramadan Abdelwahed** | Environment & Simulation |
 | 2 | **Mohamed Medhat Saer** | Multi-Agent System |
 | 3 | **Ahmed Essam Rashed Abdel-Aal** | Q-Learning & Training |
 | 4 | **Omnya Ayman Roshdy Mohamed** | DQN & Performance Evaluation |
-| 5 | **Yasmin Ramadan Abdelwahed** | Explainable AI (XAI) — SHAP & LIME |
+| 5 | **Mazen Araby Abdullah Fahim** | Explainable AI (XAI) — SHAP & LIME |
 
 ---
 
