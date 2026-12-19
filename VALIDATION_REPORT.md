@@ -21,7 +21,7 @@ Validation of the environment and of the integrated system (environment, agents,
 | No single entry point, empty/duplicated documentation files, outdated README | `main.py`, `demo.py`, regenerated README and reports, empty files removed |
 
 ## Tests
-`py -m unittest environment.environment_tests agents.agent_tests Q_learning.tests.q_learning_tests Person4_DQN_Evaluation.dqn_tests` -> 69 tests (environment 20, agents 25, Q-Learning 13, DQN 11), all passing. New environment tests cover the battery drain, the battery-aware reward, config feasibility and the per-device outcome fields.
+`py -m unittest environment.environment_tests agents.agent_tests Q_learning.tests.q_learning_tests Person4_DQN_Evaluation.dqn_tests` -> Historical pre-Phase-3 run: 69 tests (environment 20, agents 25, Q-Learning 13, DQN 11), all passing. Fresh Phase 3 validation (`evidence/full_unit_tests_fresh.txt`): **75/75 tests** (environment 20, agents 31, Q-Learning 13, DQN 11), all passing. New environment tests cover the battery drain, the battery-aware reward, config feasibility and the per-device outcome fields.
 
 ## End-to-end verification
 `py main.py` (no manual edits; from the project root) runs: unit tests -> evaluation -> interaction scenarios -> hybrid 3xQ-Learning + 2xDQN integration test -> end-to-end demo -> XAI (decisions, SHAP, LIME, report). Evidence: `results/end_to_end_demo.md` (task input, selected action, measured outcome for every device and step), `results/hybrid_multi_agent_results.csv`, `Person4_DQN_Evaluation/results/comparison_summary.json`, `XAI/xai_results.md`.

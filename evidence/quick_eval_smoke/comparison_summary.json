@@ -1,0 +1,360 @@
+{
+  "q_learning": {
+    "algorithm": "Q-Learning",
+    "num_episodes": 10,
+    "eval_seed_base": 10000,
+    "average_cumulative_reward": {
+      "mean": 267.4929735911991,
+      "std": 6.910205025804979,
+      "min": 252.789588098726,
+      "max": 278.07620162534715
+    },
+    "mean_device_reward": {
+      "mean": 53.498594718239815,
+      "std": 1.382041005160997,
+      "min": 50.5579176197452,
+      "max": 55.61524032506943
+    },
+    "average_latency_ms": {
+      "mean": 328.862214288637,
+      "std": 7.697691720072182,
+      "min": 315.6720509449541,
+      "max": 343.53304731237586
+    },
+    "average_energy_j": {
+      "mean": 0.4621435185757359,
+      "std": 0.012843241831050045,
+      "min": 0.4370490585080766,
+      "max": 0.4833656360024289
+    },
+    "deadline_violation_rate": {
+      "mean": 0.15639999999999998,
+      "std": 0.009951884243699773,
+      "min": 0.14400000000000002,
+      "max": 0.17799999999999996
+    },
+    "edge_utilization": {
+      "mean": 0.22606023586591872,
+      "std": 0.0024653501938006377,
+      "min": 0.22268423433421702,
+      "max": 0.23178795524548457
+    },
+    "action_distribution": {
+      "LOCAL": 0.1794,
+      "EDGE": 0.2238,
+      "CLOUD": 0.5968
+    }
+  },
+  "dqn": {
+    "algorithm": "DQN",
+    "num_episodes": 10,
+    "eval_seed_base": 10000,
+    "average_cumulative_reward": {
+      "mean": 271.70055065432695,
+      "std": 6.366848594089672,
+      "min": 258.7718393195606,
+      "max": 282.44358226497366
+    },
+    "mean_device_reward": {
+      "mean": 54.34011013086539,
+      "std": 1.2733697188179347,
+      "min": 51.75436786391212,
+      "max": 56.48871645299473
+    },
+    "average_latency_ms": {
+      "mean": 320.21095289462744,
+      "std": 6.2361411753581475,
+      "min": 308.7137429615334,
+      "max": 331.5015937345477
+    },
+    "average_energy_j": {
+      "mean": 0.4467432221696404,
+      "std": 0.01084799476816135,
+      "min": 0.4310531893400386,
+      "max": 0.46395941330657314
+    },
+    "deadline_violation_rate": {
+      "mean": 0.15099999999999997,
+      "std": 0.009476286192385708,
+      "min": 0.13399999999999998,
+      "max": 0.168
+    },
+    "edge_utilization": {
+      "mean": 0.26098633204611704,
+      "std": 0.0019208319086848817,
+      "min": 0.2567133010758838,
+      "max": 0.26394017040397477
+    },
+    "action_distribution": {
+      "LOCAL": 0.1812,
+      "EDGE": 0.4234,
+      "CLOUD": 0.3954
+    }
+  },
+  "baselines": {
+    "Random": {
+      "algorithm": "Random",
+      "num_episodes": 10,
+      "eval_seed_base": 10000,
+      "average_cumulative_reward": {
+        "mean": 173.42135064264772,
+        "std": 8.688257798368054,
+        "min": 157.5787434060913,
+        "max": 188.3238352380192
+      },
+      "mean_device_reward": {
+        "mean": 34.68427012852954,
+        "std": 1.7376515596736106,
+        "min": 31.51574868121826,
+        "max": 37.66476704760384
+      },
+      "average_latency_ms": {
+        "mean": 416.37966193806926,
+        "std": 6.657717217105888,
+        "min": 404.0755563768981,
+        "max": 429.75716947235117
+      },
+      "average_energy_j": {
+        "mean": 0.8197061964951887,
+        "std": 0.022860814807608588,
+        "min": 0.7799992156455083,
+        "max": 0.8496152983808962
+      },
+      "deadline_violation_rate": {
+        "mean": 0.2488,
+        "std": 0.012106196760337253,
+        "min": 0.23000000000000004,
+        "max": 0.272
+      },
+      "edge_utilization": {
+        "mean": 0.24627339198147863,
+        "std": 0.0032382128876148825,
+        "min": 0.2390467579076761,
+        "max": 0.2506551254221085
+      },
+      "action_distribution": {
+        "LOCAL": 0.3302,
+        "EDGE": 0.335,
+        "CLOUD": 0.3348
+      }
+    },
+    "All-Local": {
+      "algorithm": "All-Local",
+      "num_episodes": 10,
+      "eval_seed_base": 10000,
+      "average_cumulative_reward": {
+        "mean": 11.555633719918955,
+        "std": 11.8880110134976,
+        "min": -9.021482005177479,
+        "max": 33.679496006634025
+      },
+      "mean_device_reward": {
+        "mean": 2.311126743983791,
+        "std": 2.37760220269952,
+        "min": -1.8042964010354958,
+        "max": 6.735899201326805
+      },
+      "average_latency_ms": {
+        "mean": 545.2908549962469,
+        "std": 10.731048745742257,
+        "min": 531.462538012952,
+        "max": 566.61904623003
+      },
+      "average_energy_j": {
+        "mean": 1.6358725649887405,
+        "std": 0.032193146237226626,
+        "min": 1.5943876140388555,
+        "max": 1.6998571386900894
+      },
+      "deadline_violation_rate": {
+        "mean": 0.38120000000000004,
+        "std": 0.012335315156087465,
+        "min": 0.36,
+        "max": 0.4020000000000002
+      },
+      "edge_utilization": {
+        "mean": 0.19999999999999996,
+        "std": 0.0,
+        "min": 0.19999999999999996,
+        "max": 0.19999999999999996
+      },
+      "action_distribution": {
+        "LOCAL": 1.0,
+        "EDGE": 0.0,
+        "CLOUD": 0.0
+      }
+    },
+    "All-Edge": {
+      "algorithm": "All-Edge",
+      "num_episodes": 10,
+      "eval_seed_base": 10000,
+      "average_cumulative_reward": {
+        "mean": 180.63304737190919,
+        "std": 6.63292875705986,
+        "min": 166.31891118629434,
+        "max": 190.25249999459393
+      },
+      "mean_device_reward": {
+        "mean": 36.126609474381844,
+        "std": 1.326585751411973,
+        "min": 33.263782237258866,
+        "max": 38.05049999891879
+      },
+      "average_latency_ms": {
+        "mean": 421.3421095979852,
+        "std": 6.570499358537839,
+        "min": 411.2500000581312,
+        "max": 437.2603594918387
+      },
+      "average_energy_j": {
+        "mean": 0.4125290937733853,
+        "std": 0.008284849082087228,
+        "min": 0.3973242042546149,
+        "max": 0.428408396901497
+      },
+      "deadline_violation_rate": {
+        "mean": 0.257,
+        "std": 0.009176055797563578,
+        "min": 0.24599999999999997,
+        "max": 0.27399999999999997
+      },
+      "edge_utilization": {
+        "mean": 0.33632271374906175,
+        "std": 0.002682762186435538,
+        "min": 0.33286563450323803,
+        "max": 0.34165476155750746
+      },
+      "action_distribution": {
+        "LOCAL": 0.0,
+        "EDGE": 1.0,
+        "CLOUD": 0.0
+      }
+    },
+    "All-Cloud": {
+      "algorithm": "All-Cloud",
+      "num_episodes": 10,
+      "eval_seed_base": 10000,
+      "average_cumulative_reward": {
+        "mean": 221.50222224798435,
+        "std": 6.6320999936570075,
+        "min": 207.49168829020357,
+        "max": 233.23167782610082
+      },
+      "mean_device_reward": {
+        "mean": 44.30044444959687,
+        "std": 1.3264199987314016,
+        "min": 41.49833765804071,
+        "max": 46.64633556522016
+      },
+      "average_latency_ms": {
+        "mean": 379.54848134854825,
+        "std": 5.817638132202444,
+        "min": 369.42968172509836,
+        "max": 392.2675025573343
+      },
+      "average_energy_j": {
+        "mean": 0.4125290937733853,
+        "std": 0.008284849082087228,
+        "min": 0.3973242042546149,
+        "max": 0.428408396901497
+      },
+      "deadline_violation_rate": {
+        "mean": 0.2166,
+        "std": 0.009425497334358546,
+        "min": 0.19599999999999998,
+        "max": 0.23399999999999999
+      },
+      "edge_utilization": {
+        "mean": 0.19999999999999996,
+        "std": 0.0,
+        "min": 0.19999999999999996,
+        "max": 0.19999999999999996
+      },
+      "action_distribution": {
+        "LOCAL": 0.0,
+        "EDGE": 0.0,
+        "CLOUD": 1.0
+      }
+    },
+    "Greedy-Latency": {
+      "algorithm": "Greedy-Latency",
+      "num_episodes": 10,
+      "eval_seed_base": 10000,
+      "average_cumulative_reward": {
+        "mean": 260.8891142502724,
+        "std": 7.388687142347305,
+        "min": 248.44569929582872,
+        "max": 270.9040133465987
+      },
+      "mean_device_reward": {
+        "mean": 52.17782285005448,
+        "std": 1.4777374284694607,
+        "min": 49.68913985916574,
+        "max": 54.18080266931973
+      },
+      "average_latency_ms": {
+        "mean": 322.76062026998625,
+        "std": 7.166677131480675,
+        "min": 310.37522182302047,
+        "max": 336.5381805054924
+      },
+      "average_energy_j": {
+        "mean": 0.45819396776308546,
+        "std": 0.012578857172494063,
+        "min": 0.4369525952456548,
+        "max": 0.4772447063292416
+      },
+      "deadline_violation_rate": {
+        "mean": 0.16679999999999998,
+        "std": 0.011214276615100952,
+        "min": 0.148,
+        "max": 0.184
+      },
+      "edge_utilization": {
+        "mean": 0.2776213646206967,
+        "std": 0.002436208511069313,
+        "min": 0.2738301127228427,
+        "max": 0.2820333063823412
+      },
+      "action_distribution": {
+        "LOCAL": 0.231,
+        "EDGE": 0.5702,
+        "CLOUD": 0.1988
+      }
+    }
+  },
+  "statistical_tests_dqn_vs_q": {
+    "average_cumulative_reward": {
+      "mean_diff_dqn_minus_q": 4.207577063127863,
+      "paired_t_statistic": 3.194564071534795,
+      "paired_t_p_value": 0.01092621576975941,
+      "wilcoxon_p_value": 0.013671875,
+      "cohens_d_paired": 1.0102098597391023,
+      "significant_at_0.05": true
+    },
+    "average_latency_ms": {
+      "mean_diff_dqn_minus_q": -8.651261394009566,
+      "paired_t_statistic": -13.66647275994453,
+      "paired_t_p_value": 2.525352988242754e-07,
+      "wilcoxon_p_value": 0.001953125,
+      "cohens_d_paired": -4.321718150207228,
+      "significant_at_0.05": true
+    },
+    "average_energy_j": {
+      "mean_diff_dqn_minus_q": -0.015400296406095509,
+      "paired_t_statistic": -5.193886725684678,
+      "paired_t_p_value": 0.0005686842498856941,
+      "wilcoxon_p_value": 0.001953125,
+      "cohens_d_paired": -1.6424511962077746,
+      "significant_at_0.05": true
+    },
+    "deadline_violation_rate": {
+      "mean_diff_dqn_minus_q": -0.005399999999999999,
+      "paired_t_statistic": -2.1047837863557097,
+      "paired_t_p_value": 0.06461464835882594,
+      "wilcoxon_p_value": 0.10546875,
+      "cohens_d_paired": -0.6655910747077274,
+      "significant_at_0.05": false
+    }
+  }
+}
