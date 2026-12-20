@@ -1,19 +1,30 @@
-# EdgeOffload-RL
-### Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning
+<p align="center">
+  <img src="assets/header.svg" alt="EdgeOffload-RL — Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning" width="100%" />
+</p>
 
-Five device agents decide, for every task they generate, whether to run it **Locally**, on a shared **Edge** server or in the **Cloud**. The project implements and compares multi-agent **Q-Learning** and multi-agent **DQN** in a shared simulation, evaluates them with three methods, and explains the DQN decisions with **SHAP** and **LIME**.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/PyTorch-2.12-ee4c2c?style=flat-square" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Unit%20Tests-75%2F75%20Passing-brightgreen?style=flat-square" alt="75/75 Tests Passing" />
+  <img src="https://img.shields.io/badge/XAI-SHAP%20%2B%20LIME-purple?style=flat-square" alt="SHAP + LIME" />
+  <img src="https://img.shields.io/badge/Phase%203-Ready%20for%20Submission-success?style=flat-square" alt="Phase 3 Ready" />
+</p>
+
+Five device agents decide, for every task they generate, whether to execute it **Locally**, on a shared **Edge** server, or in the **Cloud**. The project implements and compares multi-agent **Q-Learning** and multi-agent **DQN** in a shared simulation, evaluates them against baselines with paired statistical tests, and explains actual DQN decisions with **SHAP** and **LIME**.
 
 | Action | Meaning |
 |---:|---|
-| 0 | LOCAL - execute on the device |
-| 1 | EDGE - offload to the shared nearby Edge server |
-| 2 | CLOUD - offload to the remote Cloud server |
+| `0` | **LOCAL** — execute on the device |
+| `1` | **EDGE** — offload to the shared nearby Edge server |
+| `2` | **CLOUD** — offload to the remote Cloud server |
 
-Each agent observes 9 features: task size, CPU demand, deadline, battery, local CPU speed, Edge load, network latency, uplink bandwidth, Cloud extra latency.
+Each agent observes **9 features**: `task_size_mb`, `cpu_cycles_giga`, `deadline_ms`, `battery_fraction`, `local_cpu_ghz`, `edge_load_fraction`, `edge_network_latency_ms`, `uplink_bandwidth_mbps`, and `cloud_extra_latency_ms`.
 
-## 1. Quick start
+---
 
-Requires Python 3.10+ (tested with 3.12).
+## 1. Quick Start
+
+Requires Python 3.10+ (validated on Python 3.10.2).
 
 ```bash
 python -m venv .venv
@@ -21,48 +32,52 @@ python -m venv .venv
 # Linux/macOS:  source .venv/bin/activate
 pip install -r requirements.txt
 
-py main.py                 # full validation, evaluation, integration, demo and XAI pipeline
-py main.py --quick         # quicker check: skips DQN unit tests and uses at most 10 eval episodes
-py main.py --train         # retrains Q-Learning and DQN first (time-consuming)
-py demo.py                 # short task -> decision -> outcome demo
+python main.py                 # full validation, evaluation (100 ep), hybrid test, demo, and XAI pipeline
+python main.py --quick         # smoke test: skips DQN unit tests and caps evaluation at 10 episodes
+python main.py --train         # retrains Q-Learning and DQN first (time-consuming)
+python demo.py                 # short task -> decision -> outcome demo
 ```
 
-`main.py` sets the `PYTHONPATH` itself and runs, in order: unit tests, evaluation (Q-Learning vs DQN vs baselines with significance tests), agent-interaction scenarios, the hybrid 3xQ-Learning + 2xDQN integration test, the end-to-end demo, and the XAI pipeline (decision collection, SHAP, LIME, report). It stops at the first failure. Add `--quick` to skip the DQN unit-test module and cap evaluation at 10 episodes; this is a smoke test, not the full final evaluation.
+`main.py` sets `PYTHONPATH` automatically and runs, in order: unit tests (75/75), evaluation (Q-Learning vs. DQN vs. 5 baselines + paired significance tests), agent-interaction scenarios, the hybrid 3×Q-Learning + 2×DQN integration test, the end-to-end demo, and the XAI pipeline (decision collection, SHAP, LIME, report).
 
-If you want to run a single stage manually, set the path first (PowerShell: `$env:PYTHONPATH = ".;Person4_DQN_Evaluation;Q_learning"`, bash: `export PYTHONPATH=".:Person4_DQN_Evaluation:Q_learning"`).
+---
 
-## 2. Project structure
+## 2. Project Structure
 
 ```text
-main.py                      one-command pipeline
+main.py                      one-command end-to-end pipeline
 demo.py                      end-to-end demo (writes results/end_to_end_demo.md)
 environment/                 simulation (config.py, environment.py, environment_tests.py)
 agents/                      Agent, MultiAgentSystem, interaction scenarios, hybrid integration test
 Q_learning/                  tabular Q-Learning (algorithms/, training/, tests/, models/, results/)
-Person4_DQN_Evaluation/      DQN (dqn.py, dqn_training.py), evaluation.py, evaluation_report.md, models/, results/
-XAI/                         SHAP and LIME on DQN decisions (+ xai_results.md, figures)
-documentation/               environment and multi-agent documentation
-results/                     interaction results, hybrid CSV, end-to-end demo
-VALIDATION_REPORT.md         validation of the environment and of the integrated system
+Person4_DQN_Evaluation/      DQN (dqn.py, dqn_training.py), evaluation.py, models/, results/
+XAI/                         SHAP and LIME on real DQN decisions (+ xai_results.md, figures)
+documentation/               environment, multi-agent, interface spec, execution guide
+evidence/                    fresh execution logs (incl. e2e_full_run.log) + historical archive
+results/                     interaction results, hybrid CSV (500 rows), end-to-end demo
+FINAL_PHASE3_REPORT.md       complete Phase 3 technical report
+PHASE3_FINAL_TEST_REPORT.md  complete Phase 3 test & validation report
+FINAL_PHASE3_AUDIT.md        independent 11-criterion rubric audit
+VALIDATION_REPORT.md         environment and integrated system validation
 ```
 
-## 3. System overview
+---
 
-- **Environment** (`environment/`): `reset(seed)` returns one observation per device; `step({device: action})` returns `(observations, rewards, terminated, truncated, info)`, where `info["per_device"]` holds latency, energy, deadline outcome and reward per device and `info["metrics"]` holds average latency, total/average energy, deadline-violation rate and Edge utilization. Edge and Cloud capacity are shared by all devices choosing them in the same step, so the agents interact through contention. Details and formulas: `documentation/environment_documentation.md`.
-- **Multi-agent system** (`agents/`): one independent agent per device, each with its own policy; `MultiAgentSystem` collects one action per agent, steps the environment once and hands each agent its own reward and next observation. The hybrid test runs three Q-Learning agents and two DQN agents in the same environment.
-- **Q-Learning** (`Q_learning/`): tabular, discretized state, epsilon-greedy, one table per agent.
-- **DQN** (`Person4_DQN_Evaluation/`): two hidden layers of 128 units, replay buffer, target network, one network per agent.
-- **XAI** (`XAI/`): SHAP (KernelExplainer, global feature importance per Q-value) and LIME (local explanation of one real decision, including the outcome that decision produced).
+## 3. System Overview
 
-## 4. Environment calibration (Phase 3)
+- **Environment** (`environment/`): `reset(seed)` returns one 9D observation per device; `step({device: action})` returns `(observations, rewards, terminated, truncated, info)`. Edge and Cloud CPU capacities are shared across devices choosing them in the same step, creating real multi-agent contention.
+- **Multi-Agent System** (`agents/`): 5 independent device agents coordinated by `MultiAgentSystem`. The hybrid integration test (`agents/hybrid_multi_agent_test.py`) runs **3 Q-Learning agents + 2 DQN agents** together in the same environment for 100 steps (500 agent-step records).
+- **Q-Learning** (`Q_learning/`): Tabular Q-Learning with discretized state space and epsilon-greedy exploration (`Q_learning/models/q_tables.pkl`).
+- **DQN** (`Person4_DQN_Evaluation/`): 9D normalized input → 128×128 MLP → 3 Q-values, experience replay (10,000), target network, Smooth L1 loss, trained for 2,500 episodes (`Person4_DQN_Evaluation/models/dqn_agents.pt`).
+- **XAI** (`XAI/`): **SHAP** (`KernelExplainer`, global feature importance per Q-value) and **LIME** (local explanation of an actual agent decision with its measured outcome).
 
-The Phase 2 environment was recalibrated because it was almost unlearnable: only about 55% of tasks could meet their deadline under any action, Edge/Cloud were nearly never the best choice, and the battery lost about 1% per episode. Final changes: uplink 20 -> 80 Mbps, deadlines 100-1000 -> 150-1200 ms, battery 15000 -> 200 J, energy budget 500 -> 3 J, and the energy penalty is scaled up when the battery is low. Now about 86% of tasks are feasible and each of Local, Edge and Cloud is the fastest feasible choice for 20-35% of tasks (enforced by a unit test). See `documentation/environment_documentation.md`, section 11.
+---
 
-## 5. Results
+## 4. Results & Visual Comparisons
 
-100 evaluation episodes, 100 steps, 5 devices, seeds 10000-10099 (disjoint from the training seeds 42-2541), greedy policies. Full report: `Person4_DQN_Evaluation/evaluation_report.md`.
+Evaluated over **100 episodes** (100 steps, 5 devices, seeds `10000–10099`, disjoint from training seeds), using greedy policies.
 
-| Policy | Avg reward (5 devices) | Latency (ms) | Energy (J) | Deadline violations |
+| Policy | Avg Reward (5 devices) | Latency (ms) | Energy (J) | Deadline Violations |
 |---|---:|---:|---:|---:|
 | Random | 168.90 | 415.8 | 0.821 | 25.5% |
 | All-Local | 9.06 | 549.0 | 1.647 | 38.2% |
@@ -71,32 +86,45 @@ The Phase 2 environment was recalibrated because it was almost unlearnable: only
 | Greedy-Latency (rule) | 260.04 | 322.8 | 0.461 | 16.6% |
 | **Q-Learning** | 263.52 | 330.9 | 0.467 | 16.1% |
 | **DQN (historical pre-retrain)** | 260.49 | 335.3 | 0.441 | 16.0% |
-| **DQN (fresh Phase 3 retrain)** | 268.30 | 321.2 | 0.448 | 15.5% |
+| **DQN (fresh Phase 3 retrain)** | **268.30** | **321.2** | **0.448** | **15.5%** |
 
-| Q-Learning vs DQN | Q-Learning | DQN |
-|---|---:|---:|
-| Edge utilization | 22.60% | 28.76% |
-| Share Local / Edge / Cloud | 17.9% / 22.3% / 59.8% | 16.9% / 60.0% / 23.1% |
+**Statistical Comparison (Fresh DQN vs. Q-Learning, 100 paired episodes):**
+- **Reward:** `+4.78` (`t-test p = 6.43e-31`, `Wilcoxon p = 1.41e-17`, `Cohen's d = 1.689`, significant)
+- **Latency:** `-9.68 ms` (`p = 2.78e-54`), **Energy:** `-0.0192 J` (`p = 7.96e-35`), **Deadline Violations:** `-0.57 pp` (`p = 1.94e-19`)
+- *Note on run-to-run variability:* The historical pre-retrain DQN checkpoint scored `260.49` vs. `268.30` on the fresh retrain, showing that single-seed training runs exhibit variance.
 
-**Interpretation.**
-- Both learned systems clearly beat Random and every fixed policy and match the rule-based Greedy-Latency heuristic. The violation rate (about 16%) is close to the environment's floor (about 14% of tasks cannot meet their deadline with any action).
-- Q-Learning obtains a slightly higher reward than DQN: difference -3.03 for DQN (about 1.2%), paired t-test p = 1.0e-12, Wilcoxon p = 1.3e-10, Cohen's d = -0.82. The difference is statistically reliable but small in practice. DQN uses less device energy; deadline violations do not differ significantly.
-- The algorithms learned different strategies: Q-Learning prefers the Cloud (no contention), DQN prefers the Edge (lower latency while uncongested).
-- Caveats: one training run per algorithm, a simplified simulator, and independent learners without communication.
+<p align="center">
+  <img src="Person4_DQN_Evaluation/performance_comparison.png" alt="Q-Learning vs DQN Performance Comparison" width="48%" />
+  <img src="Person4_DQN_Evaluation/results/baseline_comparison.png" alt="Baseline Comparison" width="48%" />
+</p>
+<p align="center">
+  <img src="Person4_DQN_Evaluation/results/dqn_learning_curve.png" alt="DQN Learning Curve (2500 Episodes)" width="70%" />
+</p>
 
-## 6. Explainable AI
+---
 
-`XAI/xai_results.md` (generated from the actual outputs) contains the decision statistics, the SHAP ranking of features for Q(Local), Q(Edge), Q(Cloud) and a LIME explanation of one real decision together with its measured outcome. Figures: `XAI/shap_explanation.png`, `XAI/lime_explanation.png`. All explanations are computed on decisions that the trained DQN agent 0 actually took in 10 simulated episodes (`XAI/xai_decisions.csv`). SHAP values give magnitudes, not directions; LIME explains one decision locally and does not describe the whole policy. `battery_fraction` ranks high in the SHAP results although it varies little within an episode, so it may act partly as a proxy for the progress of the episode.
+## 5. Explainable AI (SHAP & LIME on Real Decisions)
 
-## 7. Requirement-to-evidence map
+All XAI explanations are computed on **5,000 real decisions** collected from the freshly trained DQN Agent 0 (`XAI/xai_decisions.csv`).
 
-| Requirement | Where |
+- **SHAP (`XAI/shap_explanation.png`):** `cpu_cycles_giga`, `deadline_ms`, `battery_fraction`, and `task_size_mb` drive Q-value predictions; constant environment config features (`local_cpu_ghz`, `edge_network_latency_ms`, `uplink_bandwidth_mbps`, `cloud_extra_latency_ms`) have `0.0` attribution.
+- **LIME (`XAI/lime_explanation.png`):** Explains a real decision (Agent 0, Episode 1, Step 61 → **Local**, Q-margin `1.3299`, measured latency `164.64 ms`, deadline met `True`, reward `0.709`).
+
+<p align="center">
+  <img src="XAI/shap_explanation.png" alt="SHAP Feature Importance" width="48%" />
+  <img src="XAI/lime_explanation.png" alt="LIME Local Decision Explanation" width="48%" />
+</p>
+
+---
+
+## 6. Requirement-to-Evidence Map
+
+| Requirement | Implementation & Evidence |
 |---|---|
-| Local / Edge / Cloud decisions in the environment | `environment/`, `results/end_to_end_demo.md` |
-| Multi-agent system with demonstrated interaction | `agents/`, `results/agent_interaction_results.md`, `results/hybrid_multi_agent_results.csv` |
-| Working Q-Learning and DQN | `Q_learning/`, `Person4_DQN_Evaluation/`, trained checkpoints in `models/` |
-| Fair comparison | `Person4_DQN_Evaluation/evaluation_report.md`, `comparison_results.csv`, `results/comparison_summary.json` |
-| At least two evaluation methods | metrics, baselines and paired significance tests (`evaluation.py`) |
-| Two XAI methods on real decisions | `XAI/` (SHAP and LIME) |
-| End-to-end evidence | `demo.py`, `results/end_to_end_demo.md`, `VALIDATION_REPORT.md` |
-| Tests | `python -m unittest environment.environment_tests agents.agent_tests Q_learning.tests.q_learning_tests Person4_DQN_Evaluation.dqn_tests` |
+| Final System & End-to-End Pipeline | `main.py`, `demo.py`, `evidence/e2e_full_run.log`, `results/end_to_end_demo.md` |
+| Multi-Agent System & Hybrid Interaction | `agents/`, `results/agent_interaction_results.md`, `results/hybrid_multi_agent_results.csv` |
+| Q-Learning & DQN Algorithms | `Q_learning/`, `Person4_DQN_Evaluation/`, `dqn_agents.pt`, `q_tables.pkl` |
+| Fair Comparison & Statistical Tests | `Person4_DQN_Evaluation/evaluation.py`, `comparison_results.csv`, `comparison_summary.json` |
+| Two XAI Methods on Real Decisions | `XAI/xai_shap.py`, `XAI/xai_lime.py`, `XAI/xai_results.md` |
+| Unit & Integration Tests (**75/75**) | `evidence/full_unit_tests_fresh.txt`, `evidence/dqn_tests_fresh.txt` |
+| Final Reports & Audit | `FINAL_PHASE3_REPORT.md`, `PHASE3_FINAL_TEST_REPORT.md`, `FINAL_PHASE3_AUDIT.md` |
