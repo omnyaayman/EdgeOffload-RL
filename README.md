@@ -94,11 +94,13 @@ Evaluated over **100 episodes** (100 steps, 5 devices, seeds `10000–10099`, di
 - *Note on run-to-run variability:* The historical pre-retrain DQN checkpoint scored `260.49` vs. `268.30` on the fresh retrain, showing that single-seed training runs exhibit variance.
 
 <p align="center">
-  <img src="Person4_DQN_Evaluation/performance_comparison.png" alt="Q-Learning vs DQN Performance Comparison" width="48%" />
-  <img src="Person4_DQN_Evaluation/results/baseline_comparison.png" alt="Baseline Comparison" width="48%" />
+  <img src="Person4_DQN_Evaluation/performance_comparison.png" alt="Q-Learning vs DQN Performance Comparison" width="100%" />
 </p>
 <p align="center">
-  <img src="Person4_DQN_Evaluation/results/dqn_learning_curve.png" alt="DQN Learning Curve (2500 Episodes)" width="70%" />
+  <img src="Person4_DQN_Evaluation/results/baseline_comparison.png" alt="Baseline Comparison" width="100%" />
+</p>
+<p align="center">
+  <img src="Person4_DQN_Evaluation/results/dqn_learning_curve.png" alt="DQN Learning Curve (2500 Episodes)" width="100%" />
 </p>
 
 ---
@@ -111,8 +113,10 @@ All XAI explanations are computed on **5,000 real decisions** collected from the
 - **LIME (`XAI/lime_explanation.png`):** Explains a real decision (Agent 0, Episode 1, Step 61 → **Local**, Q-margin `1.3299`, measured latency `164.64 ms`, deadline met `True`, reward `0.709`).
 
 <p align="center">
-  <img src="XAI/shap_explanation.png" alt="SHAP Feature Importance" width="48%" />
-  <img src="XAI/lime_explanation.png" alt="LIME Local Decision Explanation" width="48%" />
+  <img src="XAI/shap_explanation.png" alt="SHAP Feature Importance" width="100%" />
+</p>
+<p align="center">
+  <img src="XAI/lime_explanation.png" alt="LIME Local Decision Explanation" width="100%" />
 </p>
 
 ---
