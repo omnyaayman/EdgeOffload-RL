@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeOffload-RL — Premium AI Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #111C33;
+      --bg-2: #1B2A4A;
+      --panel: rgba(27, 42, 74, 0.82);
+      --border: rgba(186, 210, 240, 0.24);
+      --cyan: #38E1FF;
+      --purple: #9F7AEA;
+      --lime: #A3E635;
+      --white: #F8FAFC;
+      --muted: #B8C7DC;
+      --danger: #FB7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 10%, #1E325C 0%, #111C33 52%, #0E172A 100%);
+      color: var(--white);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #bg-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none; opacity: 1;
+    }
+    /* Sidebar */
+    aside {
+      width: 280px;
+      background: rgba(15, 25, 48, 0.92);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 26px 18px;
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0 auto 0 0; z-index: 20;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 6px 18px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid; place-items: center; font-weight: 900; color: #080D1B; font-size: 18px;
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.25);
+    }
+    .brand h2 { font-size: 1.05rem; letter-spacing: -0.2px; }
+    .brand span { font-size: 0.7rem; color: var(--cyan); font-weight: 700; letter-spacing: 0.6px; }
+    nav button {
+      width: 100%; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 10px 12px; border-radius: 10px;
+      text-align: left; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      margin-bottom: 4px; transition: all 0.18s ease;
+    }
+    nav button:hover { color: var(--white); background: rgba(0, 217, 255, 0.06); }
+    nav button.active {
+      color: var(--cyan);
+      background: rgba(0, 217, 255, 0.1);
+      border-color: rgba(0, 217, 255, 0.32);
+    }
+    .pres-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(183, 243, 74, 0.45);
+      background: rgba(183, 243, 74, 0.12);
+      color: var(--lime);
+      font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .pres-btn:hover { background: rgba(183, 243, 74, 0.22); }
+    .status-box {
+      margin-top: auto;
+      padding: 12px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      font-size: 0.75rem; color: var(--muted); line-height: 1.55;
+    }
+    .dot-online {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--lime); margin-right: 6px; box-shadow: 0 0 8px var(--lime);
+    }
+    /* Main */
+    main {
+      margin-left: 280px;
+      width: calc(100% - 280px);
+      flex: 1;
+      padding: 36px 46px 64px;
+      position: relative; z-index: 2;
+    }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .sec-head { margin-bottom: 26px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .sec-head h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.5px; }
+    .sec-head p { color: var(--muted); font-size: 1.02rem; margin-top: 6px; }
+    .data-tag {
+      font-size: 0.78rem; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--cyan);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .data-tag.live { color: var(--lime); border-color: rgba(183, 243, 74, 0.35); background: rgba(183, 243, 74, 0.08); }
+    .data-tag.hist { color: #C4B5FD; border-color: rgba(137, 87, 255, 0.4); background: rgba(137, 87, 255, 0.1); }
+
+    /* Cards & Grids */
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-bottom: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-bottom: 24px; }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: rgba(0, 217, 255, 0.32); }
+    .card h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 12px; color: var(--white); }
+    .kpi-lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 2rem; font-weight: 800; margin-top: 8px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--lime); margin-top: 6px; font-weight: 600; }
+
+    /* Pills */
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .pill-LOCAL { background: rgba(0, 217, 255, 0.14); color: var(--cyan); border: 1px solid rgba(0, 217, 255, 0.35); }
+    .pill-EDGE  { background: rgba(183, 243, 74, 0.14); color: var(--lime); border: 1px solid rgba(183, 243, 74, 0.35); }
+    .pill-CLOUD { background: rgba(137, 87, 255, 0.18); color: #C4B5FD; border: 1px solid rgba(137, 87, 255, 0.45); }
+    .pill-OK    { background: rgba(183, 243, 74, 0.14); color: var(--lime); }
+    .pill-MISS  { background: rgba(251, 113, 133, 0.16); color: var(--danger); }
+
+    /* Device Card */
+    .dev-card {
+      background: rgba(18, 30, 56, 0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px; transition: all 0.2s ease;
+    }
+    .dev-card.active-LOCAL { border-color: rgba(0, 217, 255, 0.55); box-shadow: 0 0 14px rgba(0, 217, 255, 0.12); }
+    .dev-card.active-EDGE  { border-color: rgba(183, 243, 74, 0.55); box-shadow: 0 0 14px rgba(183, 243, 74, 0.12); }
+    .dev-card.active-CLOUD { border-color: rgba(137, 87, 255, 0.6); box-shadow: 0 0 14px rgba(137, 87, 255, 0.14); }
+    .dev-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .dev-meta { font-size: 0.74rem; color: var(--muted); line-height: 1.65; }
+    .dev-meta strong { color: var(--white); }
+
+    /* Controls */
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    select, input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--white);
+      padding: 8px 11px; border-radius: 8px; font-size: 0.85rem; min-width: 135px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--cyan); }
+    .btn {
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--white); font-weight: 700; font-size: 0.83rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #080D1B; border: none;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; color: #080D1B; }
+
+    /* Edge load bar */
+    .load-bar { height: 10px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; margin-top: 8px; }
+    .load-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lime), var(--cyan), var(--purple)); transition: width 0.3s ease; }
+
+    /* Canvas */
+    .topo-canvas {
+      width: 100%; height: 290px; display: block;
+      border-radius: 12px; background: rgba(15, 25, 48, 0.86); border: 1px solid var(--border);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; max-height: 320px; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    thead th {
+      position: sticky; top: 0; background: #172542; color: var(--cyan);
+      text-align: left; padding: 10px 11px; font-weight: 700; border-bottom: 1px solid var(--border);
+    }
+    tbody td { padding: 8px 11px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+    tbody tr:hover { background: rgba(0, 217, 255, 0.05); }
+
+    .plot-img { width: 100%; border-radius: 10px; background: #fff; padding: 6px; margin-top: 8px; }
+
+    /* Presentation Mode Overlay */
+    #pres-bar {
+      display: none; position: fixed; bottom: 20px; right: 28px; z-index: 50;
+      background: rgba(8, 13, 27, 0.94); border: 1px solid var(--cyan);
+      border-radius: 14px; padding: 10px 16px; gap: 10px; align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    #pres-bar.active { display: flex; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 20px; right: 24px; z-index: 60;
+      background: var(--bg-2); border: 1px solid var(--cyan); color: var(--white);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 1180px) {
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div id="toast"></div>
+
+  <aside>
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h2>EdgeOffload-RL</h2>
+        <span>AI COMMAND CENTER</span>
+      </div>
+    </div>
+    <nav id="sidebar-nav">
+      <button class="active" data-sec="overview" onclick="go('overview')">🏠 Overview</button>
+      <button data-sec="architecture" onclick="go('architecture')">🕸️ System Architecture</button>
+      <button data-sec="simulation" onclick="go('simulation')">🎮 Live Simulation</button>
+      <button data-sec="comparison" onclick="go('comparison')">🤖 RL Comparison</button>
+      <button data-sec="mas" onclick="go('mas')">🧠 Multi-Agent System</button>
+      <button data-sec="xai" onclick="go('xai')">🔍 Explainable AI (XAI)</button>
+      <button data-sec="evaluation" onclick="go('evaluation')">📊 Evaluation &amp; Results</button>
+      <button data-sec="info" onclick="go('info')">ℹ️ Project Information</button>
+    </nav>
+    <button class="pres-btn" onclick="togglePresentation()">📽️ Presentation Mode</button>
+    <div class="status-box">
+      <span class="dot-online"></span><strong id="backend-status">Connecting API...</strong><br />
+      5 IoT Devices · Shared Edge &amp; Cloud<br />
+      DQN (PyTorch) + Q-Learning
+    </div>
+  </aside>
+
+  <main>
+    <!-- A. OVERVIEW -->
+    <section id="sec-overview" class="section active">
+      <div class="sec-head">
+        <div>
+          <h1>EdgeOffload-RL</h1>
+          <p>Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning</p>
+        </div>
+        <span class="data-tag hist">Historical 100-Ep Evaluation</span>
+      </div>
+
+      <div class="grid-5">
+        <div class="card"><div class="kpi-lbl">DQN Avg Reward</div><div class="kpi-val" id="ov-rew">—</div><div class="kpi-sub">+4.78 vs Q-Learning</div></div>
+        <div class="card"><div class="kpi-lbl">Avg Latency</div><div class="kpi-val" id="ov-lat">—</div><div class="kpi-sub">-9.68 ms faster</div></div>
+        <div class="card"><div class="kpi-lbl">Avg Energy</div><div class="kpi-val" id="ov-eng">—</div><div class="kpi-sub">-0.019 J/device</div></div>
+        <div class="card"><div class="kpi-lbl">Deadline Violations</div><div class="kpi-val" id="ov-vio">—</div><div class="kpi-sub">-0.57 pp lower</div></div>
+        <div class="card"><div class="kpi-lbl">Edge Utilization</div><div class="kpi-val" id="ov-edg">—</div><div class="kpi-sub">+3.66 pp vs QL</div></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="pill pill-LOCAL">LOCAL</span> Device Execution</h3>
+          <p style="color:var(--muted);font-size:0.86rem;line-height:1.6;">Zero network latency, but consumes device battery and is limited by local CPU speed.</p>
+        </div>
+        <div class="card">
+          <h3><span class="pill pill-EDGE">EDGE</span> Shared Edge Server</h3>
+          <p style="color:var(--muted);font-size:0.86rem;line-height:1.6;">Low latency &amp; saves battery, but shared among all 5 devices — too many tasks cause contention.</p>
+        </div>
+        <div class="card">
+          <h3><span class="pill pill-CLOUD">CLOUD</span> Remote Cloud</h3>
+          <p style="color:var(--muted);font-size:0.86rem;line-height:1.6;">Massive computing capacity for heavy tasks, with higher extra network latency.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Five Autonomous IoT Devices (Overview)</h3>
+        <div class="grid-5" id="overview-devices" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- B. INTERACTIVE ARCHITECTURE -->
+    <section id="sec-architecture" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Interactive System Architecture</h1>
+          <p>5 IoT Devices → 5 Independent Agents → RL Decision Making → Local / Edge / Cloud</p>
+        </div>
+        <span class="data-tag live">Animated Network Flow</span>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <canvas id="arch-canvas" class="topo-canvas" style="height:290px;"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:0.84rem;color:var(--muted);">
+            Shared Edge Server Load: <strong id="arch-edge-lbl" style="color:var(--lime);">26.3%</strong>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <span class="pill pill-LOCAL">LOCAL</span>
+            <span class="pill pill-EDGE">EDGE</span>
+            <span class="pill pill-CLOUD">CLOUD</span>
+          </div>
+        </div>
+        <div class="load-bar"><div class="load-fill" id="arch-edge-bar" style="width:26.3%;"></div></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>9D Continuous State</h3><p style="color:var(--muted);font-size:0.83rem;line-height:1.6;"><code>task_size_mb</code>, <code>cpu_cycles_giga</code>, <code>deadline_ms</code>, <code>battery_fraction</code>, <code>local_cpu_ghz</code>, <code>edge_load_fraction</code>, <code>edge_network_latency_ms</code>, <code>uplink_bandwidth_mbps</code>, <code>cloud_extra_latency_ms</code>.</p></div>
+        <div class="card"><h3>Multi-Agent Coordination</h3><p style="color:var(--muted);font-size:0.83rem;line-height:1.6;">Each device has its own independent RL agent. Decisions are executed simultaneously in <code>EdgeComputingEnvironment.step()</code>.</p></div>
+        <div class="card"><h3>Reward Objective</h3><p style="color:var(--muted);font-size:0.83rem;line-height:1.6;">Balances low latency, low energy consumption, meeting task deadlines, and battery-aware penalties.</p></div>
+      </div>
+    </section>
+
+    <!-- C. LIVE SIMULATION -->
+    <section id="sec-simulation" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Live Multi-Agent Simulation</h1>
+          <p>Executes the real <code>EdgeComputingEnvironment</code> &amp; trained checkpoints via FastAPI</p>
+        </div>
+        <span class="data-tag live">Real Backend Execution</span>
+      </div>
+
+      <div class="card controls">
+        <div class="field"><label>Algorithm Mode</label>
+          <select id="sim-mode">
+            <option value="dqn">DQN (All 5 Devices)</option>
+            <option value="ql">Q-Learning (All 5 Devices)</option>
+            <option value="hybrid">Hybrid (3 QL + 2 DQN)</option>
+          </select>
+        </div>
+        <div class="field"><label>Steps</label><input id="sim-steps" type="number" min="1" max="100" value="20" /></div>
+        <div class="field"><label>Random Seed</label><input id="sim-seed" type="number" min="0" max="999999" value="42" /></div>
+        <button class="btn btn-primary" id="btn-start" onclick="startSimulation()">▶ Start</button>
+        <button class="btn" id="btn-pause" onclick="pauseSimulation()" disabled>⏸ Pause</button>
+        <button class="btn" id="btn-resume" onclick="resumeSimulation()" disabled>⏯ Resume</button>
+        <button class="btn" id="btn-reset" onclick="resetSimulation()">↺ Reset</button>
+        <button class="btn" onclick="compareLive()" style="border-color:rgba(159,122,234,0.55);color:#DDD6FE;">⚔ Compare DQN vs QL</button>
+        <button class="btn" id="btn-csv" onclick="downloadSimCSV()" disabled>⬇ Export CSV</button>
+        <span style="margin-left:auto;font-size:0.84rem;color:var(--cyan);font-weight:700;" id="sim-step-badge">Step 0 / 0</span>
+      </div>
+
+      <div class="card" id="live-compare-card" style="display:none;margin-bottom:18px;">
+        <h3>⚔ Live Same-Seed Comparison: DQN vs. Q-Learning</h3>
+        <div id="live-compare-body"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Animated Offloading Dispatch</h3>
+        <canvas id="sim-canvas" class="topo-canvas"></canvas>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);">
+          <span>Current Edge Server Utilization: <strong id="sim-edge-now" style="color:var(--lime);">0%</strong></span>
+          <span>Edge Users This Step: <strong id="sim-edge-users" style="color:var(--cyan);">0 / 5</strong></span>
+        </div>
+        <div class="load-bar"><div class="load-fill" id="sim-edge-bar" style="width:0%;"></div></div>
+      </div>
+
+      <div class="grid-5" id="sim-device-cards"></div>
+
+      <div class="grid-2">
+        <div class="card"><h3>Cumulative Action Distribution</h3><div style="position:relative;height:220px;"><canvas id="chart-sim-actions"></canvas></div></div>
+        <div class="card"><h3>Edge Utilization (%) Over Steps</h3><div style="position:relative;height:220px;"><canvas id="chart-sim-edge"></canvas></div></div>
+      </div>
+
+      <!-- What-If Manual Task Tester (Live DQN vs Q-Learning) -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0;">🧪 Interactive Task Tester (What-If: DQN vs. Q-Learning)</h3>
+            <p style="color:var(--muted);font-size:0.82rem;margin-top:4px;">Adjust any task parameter and query both real trained models instantaneously.</p>
+          </div>
+          <button class="btn btn-primary" onclick="runPredict()">⚡ Predict Decision</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="field">
+            <label>Task Size: <strong id="wi-size-lbl" style="color:var(--cyan);">2.50 MB</strong></label>
+            <input id="wi-size" type="range" min="0.5" max="5.0" step="0.1" value="2.5" oninput="document.getElementById('wi-size-lbl').textContent=parseFloat(this.value).toFixed(2)+' MB'" />
+          </div>
+          <div class="field">
+            <label>CPU Cycles: <strong id="wi-cpu-lbl" style="color:var(--cyan);">1.00 Gcyc</strong></label>
+            <input id="wi-cpu" type="range" min="0.2" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('wi-cpu-lbl').textContent=parseFloat(this.value).toFixed(2)+' Gcyc'" />
+          </div>
+          <div class="field">
+            <label>Deadline: <strong id="wi-dl-lbl" style="color:var(--cyan);">450 ms</strong></label>
+            <input id="wi-dl" type="range" min="150" max="1200" step="10" value="450" oninput="document.getElementById('wi-dl-lbl').textContent=this.value+' ms'" />
+          </div>
+          <div class="field">
+            <label>Battery Level: <strong id="wi-bat-lbl" style="color:var(--lime);">70%</strong></label>
+            <input id="wi-bat" type="range" min="0" max="100" step="1" value="70" oninput="document.getElementById('wi-bat-lbl').textContent=this.value+'%'" />
+          </div>
+          <div class="field">
+            <label>Edge Load: <strong id="wi-edge-lbl" style="color:var(--purple);">25%</strong></label>
+            <input id="wi-edge" type="range" min="0" max="100" step="1" value="25" oninput="document.getElementById('wi-edge-lbl').textContent=this.value+'%'" />
+          </div>
+          <div class="field">
+            <label>Target Device</label>
+            <select id="wi-dev">
+              <option value="0">Device 0</option>
+              <option value="1">Device 1</option>
+              <option value="2">Device 2</option>
+              <option value="3">Device 3</option>
+              <option value="4">Device 4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;align-items:center;">
+          <div id="wi-result" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:0.88rem;">
+            Click <strong>Predict Decision</strong> to compare DQN and Q-Learning on this task.
+          </div>
+          <div style="position:relative;height:150px;"><canvas id="chart-wi-q"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. RL COMPARISON -->
+    <section id="sec-comparison" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>RL Algorithms: Q-Learning vs. DQN</h1>
+          <p>Architecture comparison and fair evaluation on 100 identical episodes (seeds 10000–10099)</p>
+        </div>
+        <span class="data-tag hist">Checkpoints: q_tables.pkl &amp; dqn_agents.pt</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="pill pill-LOCAL">Algorithm 1</span> Tabular Q-Learning</h3>
+          <ul style="color:var(--muted);font-size:0.85rem;line-height:1.85;padding-left:18px;">
+            <li><strong>Representation:</strong> Discrete Q-Table (requires binning continuous features).</li>
+            <li><strong>Checkpoint:</strong> <code>Q_learning/models/q_tables.pkl</code>.</li>
+            <li><strong>Integration:</strong> Wrapped via <code>QLearningAdapter</code>.</li>
+            <li><strong>Pros/Cons:</strong> Simple &amp; fast, but loses precision from state discretization.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="pill pill-CLOUD">Algorithm 2</span> Deep Q-Network (DQN)</h3>
+          <ul style="color:var(--muted);font-size:0.85rem;line-height:1.85;padding-left:18px;">
+            <li><strong>Architecture:</strong> 9 → 128 → 128 → 3 PyTorch MLP with input feature scaling.</li>
+            <li><strong>Stability:</strong> Replay Buffer (10,000) + Target Network (sync every 100 updates).</li>
+            <li><strong>Training:</strong> 2,500 episodes, Adam (<code>lr=0.001</code>), <code>gamma=0.95</code>, Smooth L1 Loss.</li>
+            <li><strong>Checkpoint:</strong> <code>Person4_DQN_Evaluation/models/dqn_agents.pt</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>DQN Learning Curve</h3><img class="plot-img" src="/assets/dqn_learning_curve.png" /></div>
+        <div class="card"><h3>Q-Learning Curve</h3><img class="plot-img" src="/assets/q_learning_curve.png" /></div>
+      </div>
+    </section>
+
+    <!-- E. MULTI-AGENT SYSTEM -->
+    <section id="sec-mas" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Multi-Agent System &amp; Hybrid Execution</h1>
+          <p>5 independent agents competing for shared Edge Server compute resources</p>
+        </div>
+        <span class="data-tag hist">results/hybrid_multi_agent_results.csv</span>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Hybrid Run Summary (3 Q-Learning + 2 DQN, 100 steps)</h3>
+        <p id="hyb-meta" style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Loading hybrid experiment data...</p>
+        <div style="position:relative;height:220px;"><canvas id="chart-hybrid"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Sample Hybrid Agent Decisions</h3>
+        <div class="table-wrap"><table><thead id="hyb-thead"></thead><tbody id="hyb-tbody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- F. EXPLAINABLE AI -->
+    <section id="sec-xai" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Explainable AI — SHAP &amp; LIME</h1>
+          <p>Real feature attributions and local decision explanations from the freshly trained DQN Agent 0</p>
+        </div>
+        <span class="data-tag live">Real XAI Outputs</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">SHAP Feature Importance</h3>
+            <select id="shap-select" style="min-width:130px;" onchange="renderShapChart()">
+              <option value="Q(Local)">Q(Local)</option>
+              <option value="Q(Edge)">Q(Edge)</option>
+              <option value="Q(Cloud)">Q(Cloud)</option>
+            </select>
+          </div>
+          <canvas id="chart-shap" height="210"></canvas>
+          <p style="color:var(--muted);font-size:0.78rem;margin-top:10px;line-height:1.5;">
+            Note: <code>local_cpu_ghz</code>, <code>edge_network_latency_ms</code>, <code>uplink_bandwidth_mbps</code>, and <code>cloud_extra_latency_ms</code> had <strong>0.0 attribution</strong> because they were constant in the analyzed Agent 0 dataset (not universally irrelevant).
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>LIME Local Decision Explanation</h3>
+          <div id="lime-box" style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;line-height:1.6;">Loading...</div>
+          <canvas id="chart-lime" height="190"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><h3>SHAP Plot (Repository Output)</h3><img class="plot-img" src="/assets/shap_explanation.png" /></div>
+        <div class="card"><h3>LIME Plot (Repository Output)</h3><img class="plot-img" src="/assets/lime_explanation.png" /></div>
+      </div>
+    </section>
+
+    <!-- G. EVALUATION & RESULTS -->
+    <section id="sec-evaluation" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Evaluation &amp; Statistical Results</h1>
+          <p>Fair comparison on 100 identical episodes with Paired t-test &amp; Wilcoxon Signed-Rank Test</p>
+        </div>
+        <span class="data-tag hist">Fresh Phase 3 Evaluation</span>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Q-Learning vs. DQN Metrics Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>Q-Learning</th><th>DQN</th><th>Diff (DQN − QL)</th><th>Paired t-test p</th><th>Wilcoxon p</th></tr>
+            </thead>
+            <tbody id="eval-tbody"></tbody>
+          </table>
+        </div>
+        <p style="color:var(--muted);font-size:0.8rem;margin-top:10px;">
+          <strong>Important note:</strong> In the historical pre-retrain snapshot DQN scored 260.49 vs QL 263.52, while the fresh retrain scored <strong>268.30 vs 263.52</strong>. Statistical significance on one run does not guarantee universal superiority across all seeds.
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Interactive Reward Comparison (Hover for Exact Values)</h3><div style="position:relative;height:240px;"><canvas id="chart-eval-reward"></canvas></div></div>
+        <div class="card"><h3>Interactive Latency &amp; Violation Comparison</h3><div style="position:relative;height:240px;"><canvas id="chart-eval-metrics"></canvas></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Performance Comparison</h3><img class="plot-img" src="/assets/performance_comparison.png" /></div>
+        <div class="card"><h3>RL Policies vs. Baselines</h3><img class="plot-img" src="/assets/baseline_comparison.png" /></div>
+      </div>
+    </section>
+
+    <!-- H. PROJECT INFO -->
+    <section id="sec-info" class="section">
+      <div class="sec-head">
+        <div>
+          <h1>Project Information</h1>
+          <p>Intelligent Task Offloading in Edge Computing Using Multi-Agent Reinforcement Learning</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Problem Statement &amp; Objectives</h3>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">
+            Mobile and IoT devices must continuously decide whether to execute computational tasks locally, offload to a shared Edge server, or offload to a remote Cloud server. Fixed rules fail under dynamic workloads, battery constraints, and shared-server contention. Our goal is to minimize latency, energy consumption, and deadline violations while balancing Edge load.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why RL, MAS &amp; XAI?</h3>
+          <ul style="color:var(--muted);font-size:0.88rem;line-height:1.85;padding-left:18px;">
+            <li><strong>RL:</strong> Learns adaptive offloading policies from interaction without hard-coded rules.</li>
+            <li><strong>MAS:</strong> Models 5 independent devices sharing limited Edge compute resources.</li>
+            <li><strong>XAI:</strong> SHAP &amp; LIME explain actual agent decisions to build transparency and trust.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Team Members</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Full Name</th><th>Student ID</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Mazen Araby Abdullah Fahim</td><td>931230233</td><td>Team Leader</td></tr>
+              <tr><td>2</td><td>Mohamed Medhat Saer</td><td>931230267</td><td>Member</td></tr>
+              <tr><td>3</td><td>Ahmed Essam Rashed Abdel-Aal</td><td>931230038</td><td>Member</td></tr>
+              <tr><td>4</td><td>Omnya Ayman Roshdy Mohamed</td><td>931250582</td><td>Member</td></tr>
+              <tr><td>5</td><td>Yasmin Ramadan Abdelwahed</td><td>931230348</td><td>Member</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Presentation Mode Bar -->
+  <div id="pres-bar">
+    <span style="font-size:0.8rem;color:var(--cyan);font-weight:700;" id="pres-label">Slide 1 / 7</span>
+    <button class="btn" onclick="presMove(-1)">← Prev</button>
+    <button class="btn btn-primary" onclick="presMove(1)">Next →</button>
+    <button class="btn" onclick="togglePresentation()">✕ Exit</button>
+  </div>
+
+  <script>
+    // ---------- Toast Helper ----------
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    // ---------- Navigation & Presentation Mode ----------
+    const PRES_ORDER = ['overview', 'architecture', 'simulation', 'comparison', 'mas', 'xai', 'evaluation'];
+    let presIdx = 0, presOn = false;
+
+    function go(secId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('#sidebar-nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.sec === secId);
+      });
+      document.getElementById('sec-' + secId).classList.add('active');
+    }
+    function togglePresentation() {
+      presOn = !presOn;
+      document.getElementById('pres-bar').classList.toggle('active', presOn);
+      if (presOn) { presIdx = 0; applyPres(); }
+    }
+    function presMove(delta) {
+      presIdx = Math.max(0, Math.min(PRES_ORDER.length - 1, presIdx + delta));
+      applyPres();
+    }
+    function applyPres() {
+      go(PRES_ORDER[presIdx]);
+      document.getElementById('pres-label').textContent = `Slide ${presIdx + 1} / ${PRES_ORDER.length}`;
+    }
+
+    // ---------- Sleek Animated Network Background ----------
+    const bgC = document.getElementById('bg-canvas'), bgX = bgC.getContext('2d');
+    let BW, BH, pts = [];
+    function rBg() { BW = bgC.width = innerWidth; BH = bgC.height = innerHeight; }
+    addEventListener('resize', rBg); rBg();
+    for (let i = 0; i < 80; i++) {
+      pts.push({
+        x: Math.random() * BW, y: Math.random() * BH,
+        vx: (Math.random() - 0.5) * 0.48, vy: (Math.random() - 0.5) * 0.48,
+        r: Math.random() * 1.8 + 1.4,
+        c: i % 3 === 0 ? '#38E1FF' : i % 3 === 1 ? '#9F7AEA' : '#A3E635'
+      });
+    }
+    (function loopBg() {
+      bgX.clearRect(0, 0, BW, BH);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > BW) a.vx *= -1;
+        if (a.y < 0 || a.y > BH) a.vy *= -1;
+        bgX.globalAlpha = 0.78;
+        bgX.fillStyle = a.c;
+        bgX.shadowColor = a.c;
+        bgX.shadowBlur = 10;
+        bgX.beginPath(); bgX.arc(a.x, a.y, a.r, 0, Math.PI * 2); bgX.fill();
+        bgX.shadowBlur = 0;
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 155) {
+            bgX.globalAlpha = (1 - d / 155) * 0.26;
+            bgX.strokeStyle = a.c; bgX.lineWidth = 1.1;
+            bgX.beginPath(); bgX.moveTo(a.x, a.y); bgX.lineTo(b.x, b.y); bgX.stroke();
+          }
+        }
+      }
+      bgX.globalAlpha = 1; requestAnimationFrame(loopBg);
+    })();
+
+    // ---------- Reusable Animated Offloading Topology Canvas ----------
+    let liveActions = ['EDGE', 'CLOUD', 'LOCAL', 'EDGE', 'CLOUD'];
+    let animPhase = 0;
+    function drawTopo(canvasId, actions, edgeUtil) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const cw = c.width = c.clientWidth || 900;
+      const ch = c.height = c.clientHeight || 240;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, cw, ch);
+      const colors = { LOCAL: '#38E1FF', EDGE: '#A3E635', CLOUD: '#9F7AEA' };
+      const devX = 115;
+      const edgeP = { x: cw * 0.56, y: ch * 0.5 };
+      const cloudP = { x: cw * 0.85, y: ch * 0.5 };
+      const rowStep = (ch - 56) / 4;
+      const pulse = 0.5 + 0.5 * Math.sin(animPhase * Math.PI * 4);
+
+      for (let i = 0; i < 5; i++) {
+        const y = 28 + i * rowStep;
+        const act = actions[i] || 'EDGE';
+        const col = colors[act];
+        const target = act === 'EDGE' ? edgeP : act === 'CLOUD' ? cloudP : null;
+
+        if (target) {
+          ctx.beginPath();
+          const cx = (devX + target.x) / 2;
+          const cy = (y + target.y) / 2 + (act === 'CLOUD' ? -24 : 10);
+          ctx.moveTo(devX + 54, y);
+          ctx.quadraticCurveTo(cx, cy, target.x - 54, target.y);
+          ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Two sleek glowing comet packets per active link
+          for (let k = 0; k < 2; k++) {
+            const t = (animPhase + i * 0.18 + k * 0.5) % 1;
+            const px = (1-t)*(1-t)*(devX+54) + 2*(1-t)*t*cx + t*t*(target.x-54);
+            const py = (1-t)*(1-t)*y + 2*(1-t)*t*cy + t*t*target.y;
+            // Outer halo
+            ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+            ctx.fillStyle = col; ctx.globalAlpha = 0.24; ctx.fill();
+            // Core glowing packet
+            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#F8FAFC'; ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        } else {
+          // Subtle pulsing indicator for LOCAL processing
+          ctx.beginPath(); ctx.arc(devX + 68, y, 4.2 + pulse * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.globalAlpha = 0.28 + pulse * 0.35; ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(devX + 68, y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#F8FAFC'; ctx.fill();
+        }
+
+        ctx.fillStyle = '#182848'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(devX - 80, y - 13, 134, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText(`Device ${i} → ${act}`, devX - 68, y + 4);
+      }
+
+      // Edge Server Box with subtle pulse glow
+      ctx.save();
+      ctx.shadowColor = '#A3E635'; ctx.shadowBlur = 10 + pulse * 14;
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.14)'; ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(edgeP.x - 58, edgeP.y - 36, 116, 72, 14); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#A3E635'; ctx.font = 'bold 12px Segoe UI'; ctx.fillText('EDGE SERVER', edgeP.x - 39, edgeP.y - 4);
+      ctx.fillStyle = '#D1E0F0'; ctx.font = '11px Segoe UI'; ctx.fillText(`Load: ${edgeUtil.toFixed(1)}%`, edgeP.x - 28, edgeP.y + 15);
+
+      // Cloud Server Box with subtle pulse glow
+      ctx.save();
+      ctx.shadowColor = '#9F7AEA'; ctx.shadowBlur = 10 + pulse * 14;
+      ctx.fillStyle = 'rgba(159, 122, 234, 0.16)'; ctx.strokeStyle = '#9F7AEA'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(cloudP.x - 58, cloudP.y - 36, 116, 72, 14); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#DDD6FE'; ctx.font = 'bold 12px Segoe UI'; ctx.fillText('CLOUD', cloudP.x - 21, cloudP.y - 4);
+      ctx.fillStyle = '#D1E0F0'; ctx.font = '11px Segoe UI'; ctx.fillText('High Compute', cloudP.x - 36, cloudP.y + 15);
+    }
+    let currentEdgeUtil = 26.3;
+    (function loopTopo() {
+      animPhase = (animPhase + 0.008) % 1;
+      drawTopo('arch-canvas', ['EDGE', 'CLOUD', 'LOCAL', 'EDGE', 'CLOUD'], 26.3);
+      drawTopo('sim-canvas', liveActions, currentEdgeUtil);
+      requestAnimationFrame(loopTopo);
+    })();
+
+    // ---------- Load API Data ----------
+    let shapData = [], shapChart = null, limeChart = null;
+    async function init() {
+      try {
+        const h = await (await fetch('/api/health')).json();
+        document.getElementById('backend-status').textContent =
+          h.models_available.dqn && h.models_available.q_learning ? 'FastAPI Ready · Models OK' : 'API Connected (check models)';
+      } catch {
+        document.getElementById('backend-status').textContent = 'Backend Disconnected';
+      }
+
+      // Overview devices
+      document.getElementById('overview-devices').innerHTML = [0,1,2,3,4].map(i => `
+        <div class="dev-card">
+          <div class="dev-top"><strong>Device ${i}</strong><span class="pill pill-LOCAL">Agent ${i}</span></div>
+          <div class="dev-meta">Role: Autonomous RL Agent<br/>Actions: Local / Edge / Cloud<br/>Status: <strong>Ready</strong></div>
+        </div>
+      `).join('');
+
+      // Evaluation
+      const ev = await (await fetch('/api/evaluation')).json();
+      const q = ev.summary.q_learning, d = ev.summary.dqn, st = ev.summary.statistical_tests || {};
+      document.getElementById('ov-rew').textContent = d.average_cumulative_reward.mean.toFixed(2);
+      document.getElementById('ov-lat').textContent = d.average_latency_ms.mean.toFixed(1) + ' ms';
+      document.getElementById('ov-eng').textContent = d.average_energy_j.mean.toFixed(3) + ' J';
+      document.getElementById('ov-vio').textContent = (d.deadline_violation_rate.mean * 100).toFixed(2) + '%';
+      document.getElementById('ov-edg').textContent = (d.edge_utilization.mean * 100).toFixed(2) + '%';
+
+      const evalRows = [
+        ['Avg Cumulative Reward', q.average_cumulative_reward.mean.toFixed(2), d.average_cumulative_reward.mean.toFixed(2), '+4.78', '6.43e-31', '1.41e-17'],
+        ['Avg Latency (ms)', q.average_latency_ms.mean.toFixed(2), d.average_latency_ms.mean.toFixed(2), '-9.68 ms', '2.78e-54', '3.90e-18'],
+        ['Avg Energy (J/device)', q.average_energy_j.mean.toFixed(4), d.average_energy_j.mean.toFixed(4), '-0.0192', '7.96e-35', '4.14e-18'],
+        ['Deadline Violations (%)', (q.deadline_violation_rate.mean*100).toFixed(2)+'%', (d.deadline_violation_rate.mean*100).toFixed(2)+'%', '-0.57 pp', '1.94e-19', '2.61e-14'],
+        ['Edge Utilization (%)', (q.edge_utilization.mean*100).toFixed(2)+'%', (d.edge_utilization.mean*100).toFixed(2)+'%', '+3.66 pp', 'n/a', 'n/a'],
+      ];
+      document.getElementById('eval-tbody').innerHTML = evalRows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+
+      // Interactive Evaluation Charts (dark-theme Chart.js)
+      const baseEntries = ev.summary.baselines ? Object.entries(ev.summary.baselines) : [];
+      const rewLabels = ['Q-Learning', 'DQN', ...baseEntries.map(([k]) => k)];
+      const rewValues = [
+        q.average_cumulative_reward.mean,
+        d.average_cumulative_reward.mean,
+        ...baseEntries.map(([, v]) => v.average_cumulative_reward.mean),
+      ];
+      new Chart(document.getElementById('chart-eval-reward'), {
+        type: 'bar',
+        data: {
+          labels: rewLabels,
+          datasets: [{
+            label: 'Avg Cumulative Reward',
+            data: rewValues,
+            backgroundColor: ['#38E1FF', '#A3E635', ...baseEntries.map(() => 'rgba(159,122,234,0.65)')],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: '#F8FAFC' } }, y: { ticks: { color: '#B8C7DC' }, grid: { color: 'rgba(186,210,240,0.12)' } } },
+        },
+      });
+      new Chart(document.getElementById('chart-eval-metrics'), {
+        type: 'bar',
+        data: {
+          labels: ['Avg Latency (ms)', 'Violation Rate (%)', 'Edge Util (%)'],
+          datasets: [
+            { label: 'Q-Learning', data: [q.average_latency_ms.mean, q.deadline_violation_rate.mean * 100, q.edge_utilization.mean * 100], backgroundColor: '#38E1FF', borderRadius: 6 },
+            { label: 'DQN', data: [d.average_latency_ms.mean, d.deadline_violation_rate.mean * 100, d.edge_utilization.mean * 100], backgroundColor: '#A3E635', borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#F8FAFC' } } },
+          scales: { x: { ticks: { color: '#F8FAFC' } }, y: { ticks: { color: '#B8C7DC' }, grid: { color: 'rgba(186,210,240,0.12)' } } },
+        },
+      });
+
+      // XAI
+      const xai = await (await fetch('/api/xai')).json();
+      shapData = xai.shap || [];
+      renderShapChart();
+      const ld = xai.lime_decision || {};
+      if (ld.episode !== undefined) {
+        document.getElementById('lime-box').innerHTML =
+          `Episode <strong>${ld.episode}</strong> · Step <strong>${ld.step}</strong> · Agent <strong>${ld.agent_id}</strong> → ` +
+          `<span class="pill pill-LOCAL">${(ld.selected_action || 'Local').toUpperCase()}</span><br/>` +
+          `Q(Local)=<strong>${ld.q_values.Local.toFixed(2)}</strong> · Q(Cloud)=<strong>${ld.q_values.Cloud.toFixed(2)}</strong> · Q(Edge)=<strong>${ld.q_values.Edge.toFixed(2)}</strong>`;
+      }
+      const lc = (xai.lime_contributions || []).filter(r => r.contribution !== 0);
+      limeChart = new Chart(document.getElementById('chart-lime'), {
+        type: 'bar',
+        data: {
+          labels: lc.map(r => r.condition),
+          datasets: [{ label: 'Contribution', data: lc.map(r => r.contribution), backgroundColor: lc.map(r => r.contribution >= 0 ? '#B7F34A' : '#FB7185'), borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } }, y: { ticks: { color: '#F4F7FB' } } } }
+      });
+
+      // Hybrid
+      const hyb = await (await fetch('/api/hybrid')).json();
+      document.getElementById('hyb-meta').textContent = `Loaded ${hyb.total_rows} real rows from ${hyb.source} (3 Q-Learning + 2 DQN devices, 100 steps).`;
+      if (hyb.action_summary && Object.keys(hyb.action_summary).length) {
+        const algos = Object.keys(hyb.action_summary);
+        const actions = ['Local', 'Edge', 'Cloud'];
+        const barColors = { Local: '#38E1FF', Edge: '#A3E635', Cloud: '#9F7AEA' };
+        new Chart(document.getElementById('chart-hybrid'), {
+          type: 'bar',
+          data: {
+            labels: algos,
+            datasets: actions.map(a => ({
+              label: a.toUpperCase(),
+              data: algos.map(al => (hyb.action_summary[al] && hyb.action_summary[al][a]) || 0),
+              backgroundColor: barColors[a],
+              borderRadius: 6,
+            })),
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#F8FAFC' } } },
+            scales: { x: { ticks: { color: '#F8FAFC' } }, y: { ticks: { color: '#B8C7DC' }, grid: { color: 'rgba(186,210,240,0.12)' } } },
+          },
+        });
+      }
+      if (hyb.rows && hyb.rows.length) {
+        const cols = Object.keys(hyb.rows[0]);
+        document.getElementById('hyb-thead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+        document.getElementById('hyb-tbody').innerHTML = hyb.rows.slice(0, 25).map(r => '<tr>' + cols.map(c => `<td>${r[c]}</td>`).join('') + '</tr>').join('');
+      }
+    }
+
+    function renderShapChart() {
+      const av = document.getElementById('shap-select').value;
+      const rows = shapData.filter(r => r.action_value === av).sort((a, b) => b.mean_abs_shap - a.mean_abs_shap);
+      if (shapChart) shapChart.destroy();
+      shapChart = new Chart(document.getElementById('chart-shap'), {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.feature),
+          datasets: [{ label: 'Mean |SHAP|', data: rows.map(r => r.mean_abs_shap), backgroundColor: '#00D9FF', borderRadius: 6 }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } }, y: { ticks: { color: '#F4F7FB' } } } }
+      });
+    }
+
+    // ---------- Live Simulation Playback Engine ----------
+    let simFrames = [], simPos = 0, simTimer = null, simActionsChart = null, simEdgeChart = null;
+    let cumCounts = { LOCAL: 0, EDGE: 0, CLOUD: 0 }, edgeSeries = [], edgeLabels = [];
+
+    async function startSimulation() {
+      const mode = document.getElementById('sim-mode').value;
+      const steps = parseInt(document.getElementById('sim-steps').value, 10) || 20;
+      const seed = parseInt(document.getElementById('sim-seed').value, 10) || 42;
+      toast('Running real simulation on FastAPI backend...');
+      try {
+        const res = await fetch('/api/simulate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, steps, seed })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        simFrames = data.frames; simPos = 0;
+        cumCounts = { LOCAL: 0, EDGE: 0, CLOUD: 0 };
+        edgeSeries = []; edgeLabels = [];
+        document.getElementById('btn-pause').disabled = false;
+        document.getElementById('btn-resume').disabled = true;
+        document.getElementById('btn-csv').disabled = false;
+        playNextFrame();
+        simTimer = setInterval(playNextFrame, 650);
+        toast(`Simulation loaded (${simFrames.length} steps, seed ${seed})`);
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    }
+
+    function playNextFrame() {
+      if (simPos >= simFrames.length) {
+        clearInterval(simTimer); simTimer = null;
+        document.getElementById('btn-pause').disabled = true;
+        document.getElementById('btn-resume').disabled = true;
+        return;
+      }
+      const f = simFrames[simPos++];
+      document.getElementById('sim-step-badge').textContent = `Step ${f.step} / ${simFrames.length}`;
+      liveActions = f.devices.map(d => d.action);
+      currentEdgeUtil = f.metrics.edge_utilization_pct;
+      document.getElementById('sim-edge-now').textContent = currentEdgeUtil + '%';
+      document.getElementById('sim-edge-users').textContent = `${f.metrics.edge_tasks_count} / 5`;
+      document.getElementById('sim-edge-bar').style.width = Math.min(100, currentEdgeUtil) + '%';
+
+      f.devices.forEach(d => cumCounts[d.action]++);
+      edgeLabels.push('S' + f.step); edgeSeries.push(currentEdgeUtil);
+
+      document.getElementById('sim-device-cards').innerHTML = f.devices.map(d => `
+        <div class="dev-card active-${d.action}">
+          <div class="dev-top"><strong>Device ${d.device_id} (${d.algo})</strong><span class="pill pill-${d.action}">${d.action}</span></div>
+          <div class="dev-meta">
+            Task: <strong>${d.task_size_mb} MB</strong> · CPU: <strong>${d.cpu_cycles_giga}G</strong><br/>
+            Bat: <strong>${d.battery_pct}%</strong> · DL: <strong>${d.deadline_ms}ms</strong><br/>
+            Lat: <strong>${d.latency_ms}ms</strong> · Eng: <strong>${d.energy_j}J</strong><br/>
+            Reward: <strong>${d.reward}</strong> · <span class="pill ${d.deadline_met ? 'pill-OK' : 'pill-MISS'}">${d.deadline_met ? 'Met' : 'Miss'}</span>${d.q_values ? `<br/><span style="color:var(--cyan);font-size:0.7rem;">Q: L=${d.q_values.LOCAL} · E=${d.q_values.EDGE} · C=${d.q_values.CLOUD}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      if (simActionsChart) simActionsChart.destroy();
+      simActionsChart = new Chart(document.getElementById('chart-sim-actions'), {
+        type: 'bar',
+        data: { labels: ['LOCAL', 'EDGE', 'CLOUD'], datasets: [{ data: [cumCounts.LOCAL, cumCounts.EDGE, cumCounts.CLOUD], backgroundColor: ['#00D9FF', '#B7F34A', '#8957FF'], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94A3B8' } }, y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } } } }
+      });
+
+      if (simEdgeChart) simEdgeChart.destroy();
+      simEdgeChart = new Chart(document.getElementById('chart-sim-edge'), {
+        type: 'line',
+        data: { labels: edgeLabels, datasets: [{ label: 'Edge %', data: edgeSeries, borderColor: '#00D9FF', backgroundColor: 'rgba(0,217,255,0.12)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94A3B8' } }, y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } } } }
+      });
+    }
+
+    // ---------- What-If Live Predictor ----------
+    let wiQChart = null;
+    async function runPredict() {
+      const payload = {
+        device_id: parseInt(document.getElementById('wi-dev').value, 10),
+        task_size_mb: parseFloat(document.getElementById('wi-size').value),
+        cpu_cycles_giga: parseFloat(document.getElementById('wi-cpu').value),
+        deadline_ms: parseFloat(document.getElementById('wi-dl').value),
+        battery_pct: parseFloat(document.getElementById('wi-bat').value),
+        edge_load_pct: parseFloat(document.getElementById('wi-edge').value),
+      };
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const d = await res.json();
+        const agreeBadge = d.agreement
+          ? '<span class="pill pill-OK">Models Agree</span>'
+          : '<span class="pill pill-MISS">Models Disagree</span>';
+        document.getElementById('wi-result').innerHTML = `
+          <div style="background:rgba(8,13,27,0.7);border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
+            <div class="kpi-lbl">DQN Decision</div>
+            <div style="margin-top:6px;"><span class="pill pill-${d.dqn.action}" style="font-size:0.85rem;padding:5px 12px;">${d.dqn.action}</span></div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Margin: <strong style="color:var(--white);">${d.dqn.decision_margin}</strong></div>
+          </div>
+          <div style="background:rgba(8,13,27,0.7);border:1px solid var(--border);border-radius:10px;padding:12px 16px;">
+            <div class="kpi-lbl">Q-Learning Decision</div>
+            <div style="margin-top:6px;"><span class="pill pill-${d.q_learning.action}" style="font-size:0.85rem;padding:5px 12px;">${d.q_learning.action}</span></div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Device ${d.device_id}</div>
+          </div>
+          ${agreeBadge}
+        `;
+        if (wiQChart) wiQChart.destroy();
+        wiQChart = new Chart(document.getElementById('chart-wi-q'), {
+          type: 'bar',
+          data: {
+            labels: ['Q(Local)', 'Q(Edge)', 'Q(Cloud)'],
+            datasets: [{
+              data: [d.dqn.q_values.LOCAL, d.dqn.q_values.EDGE, d.dqn.q_values.CLOUD],
+              backgroundColor: ['#00D9FF', '#B7F34A', '#8957FF'],
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, title: { display: true, text: 'Live DQN Predicted Q-Values', color: '#94A3B8', font: { size: 11 } } },
+            scales: { x: { ticks: { color: '#F4F7FB' } }, y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } } },
+          },
+        });
+      } catch (err) {
+        toast('Prediction error: ' + err.message);
+      }
+    }
+
+    function pauseSimulation() {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; }
+      document.getElementById('btn-pause').disabled = true;
+      document.getElementById('btn-resume').disabled = false;
+    }
+    function resumeSimulation() {
+      if (!simTimer && simPos < simFrames.length) {
+        simTimer = setInterval(playNextFrame, 650);
+        document.getElementById('btn-pause').disabled = false;
+        document.getElementById('btn-resume').disabled = true;
+      }
+    }
+    function resetSimulation() {
+      pauseSimulation();
+      simFrames = []; simPos = 0; cumCounts = { LOCAL: 0, EDGE: 0, CLOUD: 0 };
+      edgeSeries = []; edgeLabels = []; currentEdgeUtil = 0;
+      document.getElementById('sim-step-badge').textContent = 'Step 0 / 0';
+      document.getElementById('sim-device-cards').innerHTML = '';
+      document.getElementById('sim-edge-bar').style.width = '0%';
+      document.getElementById('sim-edge-now').textContent = '0%';
+      document.getElementById('sim-edge-users').textContent = '0 / 5';
+      document.getElementById('btn-resume').disabled = true;
+      document.getElementById('btn-csv').disabled = true;
+    }
+
+    // ---------- Live Same-Seed Comparison: DQN vs Q-Learning ----------
+    async function compareLive() {
+      const steps = parseInt(document.getElementById('sim-steps').value, 10) || 20;
+      const seed = parseInt(document.getElementById('sim-seed').value, 10) || 42;
+      toast('Running DQN vs Q-Learning on the same seed...');
+      try {
+        const [rDqn, rQl] = await Promise.all([
+          fetch('/api/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'dqn', steps, seed }) }),
+          fetch('/api/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'ql', steps, seed }) }),
+        ]);
+        if (!rDqn.ok || !rQl.ok) throw new Error('Simulation comparison failed');
+        const dqn = (await rDqn.json()).summary;
+        const ql = (await rQl.json()).summary;
+        const winner = dqn.total_reward >= ql.total_reward ? 'DQN' : 'Q-Learning';
+        const winCol = winner === 'DQN' ? 'var(--lime)' : 'var(--cyan)';
+        document.getElementById('live-compare-card').style.display = 'block';
+        document.getElementById('live-compare-body').innerHTML = `
+          <p style="color:var(--muted);font-size:0.84rem;margin-bottom:10px;">
+            Seed <strong>${seed}</strong> · <strong>${steps} steps</strong> · Higher Total Reward: <strong style="color:${winCol};">${winner}</strong>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Q-Learning</th><th>DQN</th><th>Winner</th></tr></thead>
+              <tbody>
+                <tr><td>Total Reward</td><td>${ql.total_reward}</td><td>${dqn.total_reward}</td><td>${dqn.total_reward >= ql.total_reward ? 'DQN' : 'Q-Learning'}</td></tr>
+                <tr><td>Avg Latency (ms)</td><td>${ql.avg_latency_ms}</td><td>${dqn.avg_latency_ms}</td><td>${dqn.avg_latency_ms <= ql.avg_latency_ms ? 'DQN' : 'Q-Learning'}</td></tr>
+                <tr><td>Avg Energy (J)</td><td>${ql.avg_energy_j}</td><td>${dqn.avg_energy_j}</td><td>${dqn.avg_energy_j <= ql.avg_energy_j ? 'DQN' : 'Q-Learning'}</td></tr>
+                <tr><td>Deadline Violations (%)</td><td>${ql.violation_rate_pct}%</td><td>${dqn.violation_rate_pct}%</td><td>${dqn.violation_rate_pct <= ql.violation_rate_pct ? 'DQN' : 'Q-Learning'}</td></tr>
+                <tr><td>Avg Edge Util (%)</td><td>${ql.avg_edge_util_pct}%</td><td>${dqn.avg_edge_util_pct}%</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        toast(`Comparison complete — Winner: ${winner}`);
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    }
+
+    // ---------- Export Current Simulation to CSV ----------
+    function downloadSimCSV() {
+      if (!simFrames.length) { toast('Run a simulation first.'); return; }
+      const header = ['step','device_id','algo','task_size_mb','cpu_cycles_giga','deadline_ms','battery_pct','edge_load_pct','action','latency_ms','energy_j','deadline_met','reward','q_local','q_edge','q_cloud'];
+      const lines = [header.join(',')];
+      simFrames.forEach(f => {
+        f.devices.forEach(d => {
+          lines.push([
+            f.step, d.device_id, d.algo, d.task_size_mb, d.cpu_cycles_giga,
+            d.deadline_ms, d.battery_pct, d.edge_load_pct, d.action,
+            d.latency_ms, d.energy_j, d.deadline_met, d.reward,
+            d.q_values ? d.q_values.LOCAL : '',
+            d.q_values ? d.q_values.EDGE : '',
+            d.q_values ? d.q_values.CLOUD : '',
+          ].join(','));
+        });
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'edgeoffload_live_simulation.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast('CSV exported!');
+    }
+
+    init();
+  </script>
+</body>
+</html>
